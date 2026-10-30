@@ -5,6 +5,7 @@
 #include "graphics/fbo.h"
 #include "graphics/shader.h"
 #include "framework/input.h"
+#include "framework/entities/entitymesh.h"
 
 #include <cmath>
 
@@ -40,14 +41,24 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	camera->lookAt(Vector3(0.f,100.f, 100.f),Vector3(0.f,0.f,0.f), Vector3(0.f,1.f,0.f)); //position the camera and point to 0,0,0
 	camera->setPerspective(70.f,window_width/(float)window_height,0.1f,10000.f); //set the projection, we want to be perspective
 
-	// Load one texture using the Texture Manager
-	texture = Texture::Get("data/textures/texture.tga");
+	//Shaders
+	Shader* textureShader = Shader::Get("data/shaders/basic.vs", "data/shaders/texture.fs");
 
-	// Example of loading Mesh from Mesh Manager
-	mesh = Mesh::Get("data/meshes/box.ASE");
+	//Cube
+	Texture *cubeTexture = Texture::Get("data/textures/texture.tga");
+	Mesh* cubeMesh = Mesh::Get("data/meshes/box.ASE");
+	Material *cubeMat = new Material();
+	cubeMat->shader = textureShader;
+	cubeMat->diffuse = cubeTexture;
+	cube = new EntityMesh(cubeMesh, cubeMat);
 
-	// Example of shader loading using the shaders manager
-	shader = Shader::Get("data/shaders/basic.vs", "data/shaders/texture.fs");
+	//Sphere
+	Texture* sphereTexture = Texture::Get("data/textures/texture.tga");
+	Mesh* sphereMesh = Mesh::Get("data/meshes/sphere.obj");
+	Material* sphereMat = new Material();
+	sphereMat->shader = textureShader;
+	sphereMat->diffuse = sphereTexture;
+	sphere = new EntityMesh(sphereMesh, sphereMat);
 
 	// Hide the cursor
 	SDL_ShowCursor(!mouse_locked); //hide or show the mouse
@@ -65,33 +76,14 @@ void Game::render(void)
 	// Set the camera as default
 	camera->enable();
 
-	// Set flags
-	glDisable(GL_BLEND);
-	glEnable(GL_DEPTH_TEST);
-	glDisable(GL_CULL_FACE);
-   
-	// Create model matrix for cube
 	Matrix44 m;
+	m.scale(10, 10, 10);
 	m.rotate(angle*DEG2RAD, Vector3(0.0f, 1.0f, 0.0f));
 
-	if(shader)
-	{
-		// Enable shader
-		shader->enable();
-
-		// Upload uniforms
-		shader->setUniform("u_color", Vector4(1,1,1,1));
-		shader->setUniform("u_viewprojection", camera->viewprojection_matrix );
-		shader->setUniform("u_texture", texture, 0);
-		shader->setUniform("u_model", m);
-		shader->setUniform("u_time", time);
-
-		// Do the draw call
-		mesh->render( GL_TRIANGLES );
-
-		// Disable shader
-		shader->disable();
-	}
+	//cube->model = m;
+	//cube->render(camera);
+	sphere->model = m;
+	sphere->render(camera);
 
 	// Draw the floor grid
 	drawGrid();
