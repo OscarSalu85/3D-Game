@@ -7,6 +7,7 @@
 #include "framework/input.h"
 #include "framework/entities/world.h"
 #include "framework/entities/entitymesh.h"
+#include "framework/scene_parser.h"
 
 #include <cmath>
 
@@ -42,31 +43,8 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	camera->lookAt(Vector3(0.f,100.f, 100.f),Vector3(0.f,0.f,0.f), Vector3(0.f,1.f,0.f)); //position the camera and point to 0,0,0
 	camera->setPerspective(70.f,window_width/(float)window_height,0.1f,10000.f); //set the projection, we want to be perspective
 
-	//Shaders
-	Shader* textureShader = Shader::Get("data/shaders/basic.vs", "data/shaders/texture.fs");
-
-	//Cube
-	Texture *cubeTexture = Texture::Get("data/textures/texture.tga");
-	Mesh* cubeMesh = Mesh::Get("data/meshes/box.ASE");
-	Material *cubeMat = new Material();
-	cubeMat->shader = textureShader;
-	cubeMat->diffuse = cubeTexture;
-	cube = new EntityMesh(cubeMesh, cubeMat);
-
-	//Sphere
-	Texture* sphereTexture = Texture::Get("data/textures/texture.tga");
-	Mesh* sphereMesh = Mesh::Get("data/meshes/sphere.obj");
-	Material* sphereMat = new Material();
-	sphereMat->shader = textureShader;
-	sphereMat->diffuse = sphereTexture;
-	sphere = new EntityMesh(sphereMesh, sphereMat);
-	Matrix44 m1;
-	m1.scale(10, 10, 10);
-	m1.translate(0, 7, 0);
-	sphere->model = m1;
-
-	World::instance->root->addChild(cube);
-	World::instance->root->addChild(sphere);
+	SceneParser* parser = new SceneParser();
+	parser->parse("data/myscene.scene", World::instance->root);
 
 	// Hide the cursor
 	SDL_ShowCursor(!mouse_locked); //hide or show the mouse
