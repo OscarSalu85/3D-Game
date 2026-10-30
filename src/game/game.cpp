@@ -5,6 +5,7 @@
 #include "graphics/fbo.h"
 #include "graphics/shader.h"
 #include "framework/input.h"
+#include "framework/entities/world.h"
 #include "framework/entities/entitymesh.h"
 
 #include <cmath>
@@ -59,6 +60,13 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	sphereMat->shader = textureShader;
 	sphereMat->diffuse = sphereTexture;
 	sphere = new EntityMesh(sphereMesh, sphereMat);
+	Matrix44 m1;
+	m1.scale(10, 10, 10);
+	m1.translate(0, 7, 0);
+	sphere->model = m1;
+
+	World::instance->root->addChild(cube);
+	World::instance->root->addChild(sphere);
 
 	// Hide the cursor
 	SDL_ShowCursor(!mouse_locked); //hide or show the mouse
@@ -77,13 +85,10 @@ void Game::render(void)
 	camera->enable();
 
 	Matrix44 m;
-	m.scale(10, 10, 10);
+	//m.scale(10, 10, 10);
 	m.rotate(angle*DEG2RAD, Vector3(0.0f, 1.0f, 0.0f));
 
-	//cube->model = m;
-	//cube->render(camera);
-	sphere->model = m;
-	sphere->render(camera);
+	World::instance->root->render(camera);
 
 	// Draw the floor grid
 	drawGrid();
