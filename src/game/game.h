@@ -33,6 +33,9 @@ public:
 
 	Shader* shader;
 	Texture* texture;
+
+	Vector3 light_position = Vector3(0.0f, 10.0f, 5.0f);
+
 	//some vars
 	Camera* camera; //our global camera
 	bool mouse_locked; //tells if the mouse is locked (not seen)

@@ -21,6 +21,7 @@ void EntityMesh::render(Camera* camera)
 	//std::cout << "Set uniforms: " << std::endl;
 	shader->setUniform("u_color", Vector4(1, 1, 1, 1));
 	shader->setUniform("u_model", model);
+	shader->setUniform("u_light_position", Game::instance->light_position);
 	shader->setUniform("u_viewprojection", camera->viewprojection_matrix);
 
 	//std::cout << "Set texture: " << std::endl;
