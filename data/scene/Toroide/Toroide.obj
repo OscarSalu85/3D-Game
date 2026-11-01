@@ -1,7 +1,7 @@
 # Blender 4.3.2
 # www.blender.org
 mtllib Toroide.mtl
-o Toroide.001
+o Toroide
 v 1.250000 0.000000 0.000000
 v 1.216506 0.125000 0.000000
 v 1.125000 0.216506 0.000000

@@ -5,7 +5,9 @@
 
 void Entity::render(Camera* camera)
 {
+	//std::cout << "Rendering entity: " << this->name << std::endl;
 	for (int i = 0; i < children.size(); ++i) {
+		//std::cout << "Rendering child entity: " << children[i]->name << std::endl;
 		children[i]->render(camera);
 	}
 }

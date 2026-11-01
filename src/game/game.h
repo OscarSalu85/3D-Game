@@ -8,6 +8,8 @@
 #include "framework/camera.h"
 #include "framework/utils.h"
 #include "framework/entities/entity.h"
+#include "graphics/shader.h"
+#include "graphics/texture.h"
 
 class Game
 {
@@ -29,6 +31,8 @@ public:
 	Entity* cube;
 	Entity* sphere;
 
+	Shader* shader;
+	Texture* texture;
 	//some vars
 	Camera* camera; //our global camera
 	bool mouse_locked; //tells if the mouse is locked (not seen)

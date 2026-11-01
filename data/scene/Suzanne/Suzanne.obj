@@ -1,7 +1,7 @@
 # Blender 4.3.2
 # www.blender.org
 mtllib Suzanne.mtl
-o Suzanne.001
+o Suzanne
 v 0.437500 0.164062 0.765625
 v -0.437500 0.164062 0.765625
 v 0.500000 0.093750 0.687500
