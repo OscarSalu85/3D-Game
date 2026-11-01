@@ -25,7 +25,7 @@ void EntityMesh::render(Camera* camera)
 
 	//std::cout << "Set texture: " << std::endl;
 	//shader->setTexture("u_texture", material->diffuse, 0);
-	shader->setTexture("u_texture", Game::instance->texture, 0);
+	//shader->setTexture("u_texture", Game::instance->texture, 0);
 
 	// Do the draw call
 	// std::cout << "Render: " << std::endl;
