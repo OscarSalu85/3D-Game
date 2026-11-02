@@ -92,8 +92,8 @@ void Game::render(void)
 	float height = (float)window_height / 3.0f;
 	float pos_x = 0.0f;
 	float pos_y = (float)window_height - height;
-	drawUIQuad(ui_background,ui_shader,quad_mesh,width,height,pos_x,pos_y);
-	drawUIQuad(ui_button, ui_shader, quad_mesh, width/4, height/2, pos_x+20, pos_y+20);
+	drawUIQuad(ui_background,ui_shader,quad_mesh,width,height,pos_x,pos_y, false);
+	drawUIQuad(ui_button, ui_shader, quad_mesh, width/4, height/2, pos_x+20, pos_y+20, true);
 
 	// Swap between front buffer and back buffer
 	SDL_GL_SwapWindow(this->window);
@@ -132,7 +132,11 @@ void Game::update(double seconds_elapsed)
 	float pos_y = (float)window_height - height;
 	float margin = 20.f;
 	Vector2 mp = Input::mouse_position;
-	if (mp.x > margin + pos_x && mp.x < width / 4 + margin && mp.y > margin + pos_y && mp.y < margin + height/2 + pos_y) on_top = true;
+	if (mp.x > margin + pos_x && mp.x < width / 4 + margin && mp.y > margin + pos_y && mp.y < margin + height / 2 + pos_y) {
+		if (Input::wasMousePressed(SDL_BUTTON_LEFT))
+			std::cout << "Button pressed!" << std::endl;
+		on_top = true;
+	}
 	else on_top = false;
 }	
 
@@ -199,7 +203,7 @@ void Game::setMouseLocked(bool must_lock)
 	mouse_locked = must_lock;
 }
 
-void Game::drawUIQuad(Texture* tex, Shader *ui_shader, Mesh *quad_mesh, float w, float h, float x, float y)
+void Game::drawUIQuad(Texture* tex, Shader *ui_shader, Mesh *quad_mesh, float w, float h, float x, float y, bool button)
 {
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
@@ -219,8 +223,8 @@ void Game::drawUIQuad(Texture* tex, Shader *ui_shader, Mesh *quad_mesh, float w,
 	model.scale(w, h, 1.0f);
 
 	ui_shader->setUniform("u_model", model);
-	if(!on_top)ui_shader->setUniform("u_color", Vector4(1.f, 1.f, 1.f, 1.f));
-	else ui_shader->setUniform("u_color", Vector4(0.5f, 0.5f, 0.5f, 1.f));
+	if(!on_top or !button)ui_shader->setUniform("u_color", Vector4(1.f, 1.f, 1.f, 1.f));
+	else ui_shader->setUniform("u_color", Vector4(0.3f, 0.3f, 0.3f, 1.f));
 
 	if (tex) {
 		tex->bind();
