@@ -66,4 +66,5 @@ public:
 	void onGamepadButtonUp(SDL_JoyButtonEvent event);
 	void onResize(int width, int height);
 	void drawUIQuad(Texture* tex, Shader* ui_shader, Mesh* quad_mesh, float w, float h, float x, float y, bool button);
+	void renderLightIcon(Texture* icon_tex, Shader* ui_shader, Mesh* quad_mesh);
 };

@@ -13,7 +13,7 @@
 
 //some globals
 Mesh* mesh = NULL;
-//Texture* texture = NULL;
+Texture* icon = NULL;
 //Shader* shader = NULL;
 float angle = 0;
 float mouse_speed = 100.0f;
@@ -49,7 +49,7 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	quad_mesh = Mesh::Get("data/meshes/quad.obj");
 	Game::instance->ui_background = Texture::Get("data/textures/ui_bg.png");
 	Game::instance->ui_button = Texture::Get("data/textures/button.png");
-
+	icon = Texture::Get("data/textures/light.png");
 	SceneParser* parser = new SceneParser();
 	parser->parse("data/myscene.scene", World::instance->root);
 
@@ -79,8 +79,10 @@ void Game::render(void)
 		World::instance->root->render(camera);
 	}
 
+	renderLightIcon(icon,ui_shader,quad_mesh);
+
 	// Draw the floor grid
-	drawGrid();
+	//drawGrid();
 
 	glViewport(0, 0, window_width, window_height);
 
@@ -119,12 +121,12 @@ void Game::update(double seconds_elapsed)
 	if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) camera->move(Vector3(0.0f, 0.0f,-1.0f) * speed);
 	if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) camera->move(Vector3(1.0f, 0.0f, 0.0f) * speed);
 	if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) camera->move(Vector3(-1.0f,0.0f, 0.0f) * speed);
-	if (Input::isKeyPressed(SDL_SCANCODE_U)) light_position.y += 1.0f * speed;
-	if (Input::isKeyPressed(SDL_SCANCODE_J)) light_position.y -= 1.0f * speed;
-	if (Input::isKeyPressed(SDL_SCANCODE_K)) light_position.x += 1.0f * speed;
-	if (Input::isKeyPressed(SDL_SCANCODE_H)) light_position.x -= 1.0f * speed;
-	if (Input::isKeyPressed(SDL_SCANCODE_Y)) light_position.z += 1.0f * speed;
-	if (Input::isKeyPressed(SDL_SCANCODE_I)) light_position.z -= 1.0f * speed;
+	if (Input::isKeyPressed(SDL_SCANCODE_Y)) light_position.y += 0.1f * speed;
+	if (Input::isKeyPressed(SDL_SCANCODE_I)) light_position.y -= 0.1f * speed;
+	if (Input::isKeyPressed(SDL_SCANCODE_K)) light_position.x -= 0.1f * speed;
+	if (Input::isKeyPressed(SDL_SCANCODE_H)) light_position.x += 0.1f * speed;
+	if (Input::isKeyPressed(SDL_SCANCODE_U)) light_position.z += 0.1f * speed;
+	if (Input::isKeyPressed(SDL_SCANCODE_J)) light_position.z -= 0.1f * speed;
 
 	float width = (float)window_width;
 	float height = (float)window_height / 3.0f;
@@ -238,4 +240,25 @@ void Game::drawUIQuad(Texture* tex, Shader *ui_shader, Mesh *quad_mesh, float w,
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_CULL_FACE);
 	glDisable(GL_BLEND);
+}
+
+void Game::renderLightIcon(Texture* icon_tex, Shader* ui_shader, Mesh* quad_mesh)
+{
+	if (!icon_tex) return;
+
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	ui_shader->enable();
+	ui_shader->setUniform("u_viewprojection", camera->viewprojection_matrix);
+	Matrix44 model;
+	model.setTranslation(light_position.x, light_position.y, light_position.z);
+
+	model.scale(3.f, 3.f, 3.f);
+	ui_shader->setUniform("u_model", model);
+	ui_shader->setUniform("u_color", Vector4(1.0f, 1.0f, 1.0f, 1.0f));
+	icon_tex->bind();
+	ui_shader->setUniform("u_texture", 0);
+	quad_mesh->render(GL_TRIANGLES);
+	ui_shader->disable();
 }
