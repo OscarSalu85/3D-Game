@@ -9,6 +9,7 @@
 #include "framework/utils.h"
 #include "framework/entities/entity.h"
 #include "graphics/shader.h"
+#include "graphics/mesh.h"
 #include "graphics/texture.h"
 
 class Game
@@ -34,6 +35,10 @@ public:
 	Shader* shader;
 	Texture* texture;
 
+	Shader* ui_shader;
+	Mesh* quad_mesh;
+	Texture* ui_background;
+
 	Vector3 light_position = Vector3(0.0f, 10.0f, 5.0f);
 
 	//some vars
@@ -57,4 +62,5 @@ public:
 	void onGamepadButtonDown(SDL_JoyButtonEvent event);
 	void onGamepadButtonUp(SDL_JoyButtonEvent event);
 	void onResize(int width, int height);
+	void renderUI(Texture* tex, Shader* ui_shader, Mesh* quad_mesh);
 };

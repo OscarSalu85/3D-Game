@@ -43,8 +43,11 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	camera->lookAt(Vector3(0.f,100.f, 100.f),Vector3(0.f,0.f,0.f), Vector3(0.f,1.f,0.f)); //position the camera and point to 0,0,0
 	camera->setPerspective(70.f,window_width/(float)window_height,0.1f,10000.f); //set the projection, we want to be perspective
 
-	Game::instance->shader = Shader::Get("data/shaders/basic.vs", "data/shaders/cel shading.fs");
-	//Game::instance->texture = Texture::Get("data/textures/brick.png");
+	//Game::instance->shader = Shader::Get("data/shaders/basic.vs", "data/shaders/cel shading.fs");
+	shader = Shader::Get("data/shaders/basic.vs", "data/shaders/phong.fs");
+	ui_shader = Shader::Get("data/shaders/ui.vs", "data/shaders/ui.fs");
+	quad_mesh = Mesh::Get("data/meshes/quad.obj");
+	Game::instance->ui_background = Texture::Get("data/textures/brick.png");
 
 	SceneParser* parser = new SceneParser();
 	parser->parse("data/myscene.scene", World::instance->root);
@@ -62,12 +65,14 @@ void Game::render(void)
 	// Clear the window and the depth buffer
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	// Set the camera as default
-	camera->enable();
+	int ui_height = window_height / 3;
+	int scene_height = window_height - ui_height;
+	glViewport(0, ui_height, window_width, scene_height);
 
-	Matrix44 m;
-	//m.scale(10, 10, 10);
-	m.rotate(angle*DEG2RAD, Vector3(0.0f, 1.0f, 0.0f));
+	camera->aspect = (float)window_width / (float)scene_height;
+	camera->updateProjectionMatrix();
+
+	camera->enable();
 
 	if (World::instance && World::instance->root) {
 		World::instance->root->render(camera);
@@ -76,8 +81,13 @@ void Game::render(void)
 	// Draw the floor grid
 	drawGrid();
 
+	glViewport(0, 0, window_width, window_height);
+
 	// Render the FPS, Draw Calls, etc
 	drawText(2, 2, getGPUStats(), Vector3(1, 1, 1), 2);
+
+	// Render UI
+	renderUI(ui_background,ui_shader,quad_mesh);
 
 	// Swap between front buffer and back buffer
 	SDL_GL_SwapWindow(this->window);
@@ -172,4 +182,47 @@ void Game::setMouseLocked(bool must_lock)
 	SDL_SetRelativeMouseMode((SDL_bool)must_lock);
 
 	mouse_locked = must_lock;
+}
+
+void Game::renderUI(Texture* tex, Shader *ui_shader, Mesh *quad_mesh)
+{
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_CULL_FACE);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	Matrix44 ortho_vp;
+	ortho_vp.ortho(0.0f, (float)window_width, (float)window_height, 0.0f, -100.0f, 100.0f);
+
+	if (!ui_shader || !quad_mesh) return;
+
+	ui_shader->enable();
+	ui_shader->setUniform("u_viewprojection", ortho_vp);
+
+	// Transformación del Quad
+	float width = (float)window_width;
+	float height = (float)window_height / 3.0f;
+
+	float pos_x = 0.0f;
+	float pos_y = (float)window_height - height;
+
+	Matrix44 model;
+	model.setTranslation(pos_x + width * 0.5f, pos_y + height * 0.5f, 0.0f);
+	model.scale(width, height, 1.0f);
+
+	ui_shader->setUniform("u_model", model);
+	ui_shader->setUniform("u_color", Vector4(1.0f, 1.0f, 1.0f, 1.0f));
+
+	if (tex) {
+		tex->bind();
+		ui_shader->setUniform("u_texture", 0);
+	}
+
+	quad_mesh->render(GL_TRIANGLES);
+
+	ui_shader->disable();
+
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_CULL_FACE);
+	glDisable(GL_BLEND);
 }
