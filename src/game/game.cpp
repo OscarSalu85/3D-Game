@@ -47,7 +47,8 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	shader = Shader::Get("data/shaders/basic.vs", "data/shaders/phong.fs");
 	ui_shader = Shader::Get("data/shaders/ui.vs", "data/shaders/ui.fs");
 	quad_mesh = Mesh::Get("data/meshes/quad.obj");
-	Game::instance->ui_background = Texture::Get("data/textures/brick.png");
+	Game::instance->ui_background = Texture::Get("data/textures/ui_bg.png");
+	Game::instance->ui_button = Texture::Get("data/textures/button.png");
 
 	SceneParser* parser = new SceneParser();
 	parser->parse("data/myscene.scene", World::instance->root);
@@ -87,7 +88,12 @@ void Game::render(void)
 	drawText(2, 2, getGPUStats(), Vector3(1, 1, 1), 2);
 
 	// Render UI
-	renderUI(ui_background,ui_shader,quad_mesh);
+	float width = (float)window_width;
+	float height = (float)window_height / 3.0f;
+	float pos_x = 0.0f;
+	float pos_y = (float)window_height - height;
+	drawUIQuad(ui_background,ui_shader,quad_mesh,width,height,pos_x,pos_y);
+	drawUIQuad(ui_button, ui_shader, quad_mesh, width/4, height/2, pos_x+20, pos_y+20);
 
 	// Swap between front buffer and back buffer
 	SDL_GL_SwapWindow(this->window);
@@ -119,6 +125,15 @@ void Game::update(double seconds_elapsed)
 	if (Input::isKeyPressed(SDL_SCANCODE_H)) light_position.x -= 1.0f * speed;
 	if (Input::isKeyPressed(SDL_SCANCODE_Y)) light_position.z += 1.0f * speed;
 	if (Input::isKeyPressed(SDL_SCANCODE_I)) light_position.z -= 1.0f * speed;
+
+	float width = (float)window_width;
+	float height = (float)window_height / 3.0f;
+	float pos_x = 0.0f;
+	float pos_y = (float)window_height - height;
+	float margin = 20.f;
+	Vector2 mp = Input::mouse_position;
+	if (mp.x > margin + pos_x && mp.x < width / 4 + margin && mp.y > margin + pos_y && mp.y < margin + height/2 + pos_y) on_top = true;
+	else on_top = false;
 }	
 
 //Keyboard event handler (sync input)
@@ -184,7 +199,7 @@ void Game::setMouseLocked(bool must_lock)
 	mouse_locked = must_lock;
 }
 
-void Game::renderUI(Texture* tex, Shader *ui_shader, Mesh *quad_mesh)
+void Game::drawUIQuad(Texture* tex, Shader *ui_shader, Mesh *quad_mesh, float w, float h, float x, float y)
 {
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
@@ -199,19 +214,13 @@ void Game::renderUI(Texture* tex, Shader *ui_shader, Mesh *quad_mesh)
 	ui_shader->enable();
 	ui_shader->setUniform("u_viewprojection", ortho_vp);
 
-	// Transformación del Quad
-	float width = (float)window_width;
-	float height = (float)window_height / 3.0f;
-
-	float pos_x = 0.0f;
-	float pos_y = (float)window_height - height;
-
 	Matrix44 model;
-	model.setTranslation(pos_x + width * 0.5f, pos_y + height * 0.5f, 0.0f);
-	model.scale(width, height, 1.0f);
+	model.setTranslation(x + w * 0.5f, y + h * 0.5f, 0.0f);
+	model.scale(w, h, 1.0f);
 
 	ui_shader->setUniform("u_model", model);
-	ui_shader->setUniform("u_color", Vector4(1.0f, 1.0f, 1.0f, 1.0f));
+	if(!on_top)ui_shader->setUniform("u_color", Vector4(1.f, 1.f, 1.f, 1.f));
+	else ui_shader->setUniform("u_color", Vector4(0.5f, 0.5f, 0.5f, 1.f));
 
 	if (tex) {
 		tex->bind();

@@ -38,6 +38,9 @@ public:
 	Shader* ui_shader;
 	Mesh* quad_mesh;
 	Texture* ui_background;
+	Texture* ui_button;
+
+	bool on_top = false;
 
 	Vector3 light_position = Vector3(0.0f, 10.0f, 5.0f);
 
@@ -62,5 +65,5 @@ public:
 	void onGamepadButtonDown(SDL_JoyButtonEvent event);
 	void onGamepadButtonUp(SDL_JoyButtonEvent event);
 	void onResize(int width, int height);
-	void renderUI(Texture* tex, Shader* ui_shader, Mesh* quad_mesh);
+	void drawUIQuad(Texture* tex, Shader* ui_shader, Mesh* quad_mesh, float w, float h, float x, float y);
 };
