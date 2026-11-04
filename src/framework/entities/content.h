@@ -20,6 +20,9 @@ public:
 
 class Content {
 public:
+	std::string name = "";
+	std::string type = "";
+	bool ontop = false;
 	Content() {}; 			// Constructor
 	virtual ~Content() {}; 	// Destructor
 };

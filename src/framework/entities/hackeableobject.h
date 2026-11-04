@@ -14,15 +14,26 @@ public:
 	std::string name;
 
 	bool open = true;
+	bool ontop = false;
+
+	bool ontopao = false;
+	bool ontopfiles = false;
+	bool ontopfunctions = false;
+
 	std::string password = "";
+
+	std::string tab = "accobjs";
 
 	HackeableObject* parent = nullptr;
 	std::vector<HackeableObject*> accessibleObjects;
 	std::vector<Content*> files;
 
+	Content* currentContent = nullptr;
+
 	EntityMesh* object = nullptr;
 
-	void render(float w, float h, float x, float y);
+	void render(float w, float h, float x, float y, bool root);
+	void update(float w, float h, float x, float y, bool root);
 
 };
 

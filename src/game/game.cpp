@@ -62,10 +62,14 @@ HackeableObject* constructHackeableObjects(const json& jsonfile) {
 			if (type == "textfile") {
 				TextContent* textfile = new TextContent();
 				textfile->text = f.value("text", "");
+				textfile->name = f.value("name", "");
+				textfile->type = type;
 				current->files.push_back(textfile);
 			}
 			else if (type == "configfile") {
 				ConfigContent* configfile = new ConfigContent();
+				configfile->name = f.value("name", "");
+				configfile->type = type;
 				for (const auto& config : f["configurations"])
 				{
 					Configuration* c = new Configuration();
@@ -124,8 +128,8 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 
 	//Hackable Objects
 	json *ho_json = loadHOJson("data/hackeableObjects/ho.json");
-	HackeableObject* ho_root = constructHackeableObjects(*ho_json);
-	currentHO = ho_root;
+	rootHO = constructHackeableObjects(*ho_json);
+	currentHO = rootHO;
 	
 	// Hide the cursor
 	SDL_ShowCursor(!mouse_locked); //hide or show the mouse
@@ -171,7 +175,7 @@ void Game::render(void)
 	drawUIQuad(ui_background,ui_shader,quad_mesh,width,height,pos_x,pos_y, false);
 	//drawUIQuad(ui_button, ui_shader, quad_mesh, width/4, height/2, pos_x+20, pos_y+20, true);
 
-	currentHO->render(width,height,0,0);
+	currentHO->render(width,height,0,0,true);
 
 	// Swap between front buffer and back buffer
 	SDL_GL_SwapWindow(this->window);
@@ -206,16 +210,7 @@ void Game::update(double seconds_elapsed)
 
 	float width = (float)window_width;
 	float height = (float)window_height / 3.0f;
-	float pos_x = 0.0f;
-	float pos_y = (float)window_height - height;
-	float margin = 20.f;
-	Vector2 mp = Input::mouse_position;
-	if (mp.x > margin + pos_x && mp.x < width / 4 + margin && mp.y > margin + pos_y && mp.y < margin + height / 2 + pos_y) {
-		if (Input::wasMousePressed(SDL_BUTTON_LEFT))
-			std::cout << "Button pressed!" << std::endl;
-		on_top = true;
-	}
-	else on_top = false;
+	currentHO->update(width,height,0,0,true);
 }	
 
 //Keyboard event handler (sync input)

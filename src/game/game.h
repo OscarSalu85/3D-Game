@@ -46,6 +46,7 @@ public:
 	Vector3 light_position = Vector3(0.0f, 10.0f, 5.0f);
 
 	HackeableObject* currentHO = nullptr;
+	HackeableObject* rootHO = nullptr;
 
 	//some vars
 	Camera* camera; //our global camera
