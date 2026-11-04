@@ -8,6 +8,7 @@
 #include "framework/camera.h"
 #include "framework/utils.h"
 #include "framework/entities/entity.h"
+#include "framework/entities/hackeableobject.h"
 #include "graphics/shader.h"
 #include "graphics/mesh.h"
 #include "graphics/texture.h"
@@ -43,6 +44,8 @@ public:
 	bool on_top = false;
 
 	Vector3 light_position = Vector3(0.0f, 10.0f, 5.0f);
+
+	HackeableObject* currentHO = nullptr;
 
 	//some vars
 	Camera* camera; //our global camera

@@ -22,26 +22,15 @@ class Content {
 public:
 	Content() {}; 			// Constructor
 	virtual ~Content() {}; 	// Destructor
-
-	virtual void render();
-	virtual void update();
 };
 
 class TextContent : public Content {
 public:
 	std::string text;
-
-	void render();
-	void update();
-
 };
 
 
 class ConfigContent : public Content {
 public:
 	std::vector<Configuration*> configurations;
-	void render();
-	void update();
-
-
 };

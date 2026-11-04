@@ -9,8 +9,8 @@
 
 class HackeableObject {
 public:
-	HackeableObject() {};           // Constructor
-	virtual ~HackeableObject() {};  // Destructors
+	HackeableObject() {};           
+	virtual ~HackeableObject() {};  
 	std::string name;
 
 	bool open = true;
@@ -21,6 +21,8 @@ public:
 	std::vector<Content*> files;
 
 	EntityMesh* object = nullptr;
+
+	void render(float w, float h, float x, float y);
 
 };
 

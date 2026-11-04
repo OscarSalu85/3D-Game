@@ -6,11 +6,14 @@
 #include "graphics/shader.h"
 #include "framework/input.h"
 #include "framework/entities/world.h"
+#include "framework/entities/hackeableobject.h"
+#include "framework/entities/content.h"
 #include "framework/entities/entitymesh.h"
 #include "framework/scene_parser.h"
 
 #include "framework/extra/json.h"
 using json = nlohmann::json;
+#include <fstream>
 #include <iostream>
 
 #include <cmath>
@@ -23,6 +26,68 @@ float angle = 0;
 float mouse_speed = 100.0f;
 
 Game* Game::instance = NULL;
+
+json* loadHOJson(const std::string& filepath) {
+	std::ifstream file(filepath);
+	if (!file.is_open()) {
+		return nullptr;
+	}
+
+	json root_json;
+	try {
+		file >> root_json;
+	}
+	catch (const json::parse_error& e) {
+		return nullptr;
+	}
+	std::cout << "Json file loaded successfully: " << filepath << std::endl;
+	return new json(root_json);
+}
+
+HackeableObject* constructHackeableObjects(const json& jsonfile) {
+	HackeableObject* current = new HackeableObject();
+	current->name = jsonfile.value("name", "");
+	std::cout << "Creating: " << current->name << std::endl;
+	std::string open = jsonfile.value("open", "true");
+	if (open == "true") {
+		current->open = true;
+	}
+	else {
+		current->open = false;
+		current->password = jsonfile.value("password", "");
+	}
+	if (jsonfile.contains("files") && jsonfile["files"].is_array()) {
+		for (const auto& f : jsonfile["files"]) {
+			std::string type = f.value("type", "");
+			if (type == "textfile") {
+				TextContent* textfile = new TextContent();
+				textfile->text = f.value("text", "");
+				current->files.push_back(textfile);
+			}
+			else if (type == "configfile") {
+				ConfigContent* configfile = new ConfigContent();
+				for (const auto& config : f["configurations"])
+				{
+					Configuration* c = new Configuration();
+					c->name = config.value("name", "");
+					c->currentidx = 0;
+					for (const auto& option : config["options"]) {
+						c->options.push_back(option.get<std::string>());
+					}
+				}
+				current->files.push_back(configfile);
+			}
+		}
+	}
+	if (jsonfile.contains("accessibleObjects") && jsonfile["accessibleObjects"].is_array()) {
+		for (const auto& ao : jsonfile["accessibleObjects"]) {
+			HackeableObject* child = constructHackeableObjects(ao);
+			current->accessibleObjects.push_back(child);
+			child->parent = current;
+		}
+	}
+	return current;
+}
 
 Game::Game(int window_width, int window_height, SDL_Window* window)
 {
@@ -56,6 +121,11 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	icon = Texture::Get("data/textures/light.png");
 	SceneParser* parser = new SceneParser();
 	parser->parse("data/myscene.scene", World::instance->root);
+
+	//Hackable Objects
+	json *ho_json = loadHOJson("data/hackeableObjects/ho.json");
+	HackeableObject* ho_root = constructHackeableObjects(*ho_json);
+	currentHO = ho_root;
 	
 	// Hide the cursor
 	SDL_ShowCursor(!mouse_locked); //hide or show the mouse
@@ -99,7 +169,9 @@ void Game::render(void)
 	float pos_x = 0.0f;
 	float pos_y = (float)window_height - height;
 	drawUIQuad(ui_background,ui_shader,quad_mesh,width,height,pos_x,pos_y, false);
-	drawUIQuad(ui_button, ui_shader, quad_mesh, width/4, height/2, pos_x+20, pos_y+20, true);
+	//drawUIQuad(ui_button, ui_shader, quad_mesh, width/4, height/2, pos_x+20, pos_y+20, true);
+
+	currentHO->render(width,height,0,0);
 
 	// Swap between front buffer and back buffer
 	SDL_GL_SwapWindow(this->window);
