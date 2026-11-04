@@ -15,8 +15,8 @@ void main()
     vec3 L = normalize(u_light_position - v_world_position);
     vec3 N = normalize(v_normal);
     float NdotL = max(0.0, dot(N, L));
-	if(NdotL >= 0.4) NdotL = 1;
-	else NdotL = 0.1;
+	if(NdotL >= 0.5) NdotL = 1;
+    else NdotL = 0.1;
     vec3 lighting = vec3(ambient_intensity) + (light_color * NdotL);
     vec4 tex_color = texture2D(u_texture, v_uv) * u_color;
     gl_FragColor = vec4(tex_color.rgb * lighting, tex_color.a);
