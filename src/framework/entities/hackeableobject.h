@@ -21,6 +21,10 @@ public:
 	bool ontopfunctions = false;
 
 	std::string password = "";
+	bool enteringpassword = false;
+	HackeableObject* passwordHO = nullptr;
+	std::string writtenpassword = "";
+	bool enterontop = false;
 
 	std::string tab = "accobjs";
 
