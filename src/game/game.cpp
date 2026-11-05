@@ -56,6 +56,11 @@ HackeableObject* constructHackeableObjects(const json& jsonfile) {
 		current->open = false;
 		current->password = jsonfile.value("password", "");
 	}
+	if (jsonfile.contains("functions") && jsonfile["functions"].is_array()) {
+	
+	
+	
+	}
 	if (jsonfile.contains("files") && jsonfile["files"].is_array()) {
 		for (const auto& f : jsonfile["files"]) {
 			std::string type = f.value("type", "");
@@ -112,10 +117,20 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	glEnable( GL_CULL_FACE ); //render both sides of every triangle
 	glEnable( GL_DEPTH_TEST ); //check the occlusions using the Z buffer
 
-	// Create our camera
+	// Default Camera (Only for testing)
 	camera = new Camera();
 	camera->lookAt(Vector3(0.f,100.f, 100.f),Vector3(0.f,0.f,0.f), Vector3(0.f,1.f,0.f)); //position the camera and point to 0,0,0
 	camera->setPerspective(70.f,window_width/(float)window_height,0.1f,10000.f); //set the projection, we want to be perspective
+
+	// Security Camera
+	sec_camera = new Camera();
+	sec_camera->lookAt(Vector3(0.f, 100.f, 100.f), Vector3(0.f, 0.f, 0.f), Vector3(0.f, 1.f, 0.f)); 
+	sec_camera->setPerspective(70.f, window_width / (float)window_height, 0.1f, 10000.f); 
+
+	// Robot Camera
+	sec_camera = new Camera();
+	sec_camera->lookAt(Vector3(0.f, 100.f, 100.f), Vector3(0.f, 0.f, 0.f), Vector3(0.f, 1.f, 0.f)); 
+	sec_camera->setPerspective(70.f, window_width / (float)window_height, 0.1f, 10000.f);
 
 	//shader = Shader::Get("data/shaders/basic.vs", "data/shaders/cel shading.fs");
 	shader = Shader::Get("data/shaders/basic.vs", "data/shaders/phong.fs");
@@ -149,23 +164,21 @@ void Game::render(void)
 	int ui_height = window_height / 3;
 	int scene_height = window_height - ui_height;
 	glViewport(0, ui_height, window_width, scene_height);
+	//camera = nullptr;
+	if (camera) {
+		camera->aspect = (float)window_width / (float)scene_height;
+		camera->updateProjectionMatrix();
+		camera->enable();
+		if (World::instance && World::instance->root) {
+			World::instance->root->render(camera);
+		}
 
-	camera->aspect = (float)window_width / (float)scene_height;
-	camera->updateProjectionMatrix();
+		renderLightIcon(icon, ui_shader, quad_mesh);
 
-	camera->enable();
-
-	if (World::instance && World::instance->root) {
-		World::instance->root->render(camera);
+		// Draw the floor grid
+		//drawGrid();
 	}
-
-	renderLightIcon(icon,ui_shader,quad_mesh);
-
-	// Draw the floor grid
-	//drawGrid();
-
 	glViewport(0, 0, window_width, window_height);
-
 	// Render the FPS, Draw Calls, etc
 	drawText(2, 2, getGPUStats(), Vector3(1, 1, 1), 2);
 
@@ -189,28 +202,41 @@ void Game::update(double seconds_elapsed)
 {
 	float speed = seconds_elapsed * mouse_speed; //the speed is defined by the seconds_elapsed so it goes constant
 
-	// Example
-	angle += (float)seconds_elapsed * 10.0f;
-
 	// Mouse input to rotate the cam
 	if (Input::isMousePressed(SDL_BUTTON_LEFT) || mouse_locked) //is left button pressed?
 	{
-		camera->rotate(Input::mouse_delta.x * 0.005f, Vector3(0.0f,-1.0f,0.0f));
-		camera->rotate(Input::mouse_delta.y * 0.005f, camera->getLocalVector( Vector3(-1.0f,0.0f,0.0f)));
+		if (current_camera == "test_cam") {
+			camera->rotate(Input::mouse_delta.x * 0.005f, Vector3(0.0f, -1.0f, 0.0f));
+			camera->rotate(Input::mouse_delta.y * 0.005f, camera->getLocalVector(Vector3(-1.0f, 0.0f, 0.0f)));
+		}
 	}
 	if (!currentHO->enteringpassword) {
 		// Async input to move the camera around
-		if (Input::isKeyPressed(SDL_SCANCODE_LSHIFT)) speed *= 10; //move faster with left shift
-		if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP)) camera->move(Vector3(0.0f, 0.0f, 1.0f) * speed);
-		if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) camera->move(Vector3(0.0f, 0.0f, -1.0f) * speed);
-		if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) camera->move(Vector3(1.0f, 0.0f, 0.0f) * speed);
-		if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) camera->move(Vector3(-1.0f, 0.0f, 0.0f) * speed);
+		if (current_camera == "test_cam") {
+			if (Input::isKeyPressed(SDL_SCANCODE_LSHIFT)) speed *= 10; //move faster with left shift
+			if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP)) camera->move(Vector3(0.0f, 0.0f, 1.0f) * speed);
+			if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) camera->move(Vector3(0.0f, 0.0f, -1.0f) * speed);
+			if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) camera->move(Vector3(1.0f, 0.0f, 0.0f) * speed);
+			if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) camera->move(Vector3(-1.0f, 0.0f, 0.0f) * speed);
+		}
+
+		//Movement for the security camera
+		else if (current_camera == "sec_cam") {
+		
+		}
+
+		//Movement for the robot camera
+		else if (current_camera == "rob_cam") {
+		
+		}
+
 		if (Input::isKeyPressed(SDL_SCANCODE_Y)) light_position.y += 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_I)) light_position.y -= 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_K)) light_position.x -= 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_H)) light_position.x += 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_U)) light_position.z += 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_J)) light_position.z -= 0.1f * speed;
+
 	}
 
 	float width = (float)window_width;

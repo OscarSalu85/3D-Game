@@ -1,25 +1,29 @@
+#pragma once
+#include "framework/utils.h"
 
 class HackeableObject;
 
 class HOFunction {
 public:
+    HOFunction() {}; 			
+    virtual ~HOFunction() {}; 
     std::string name;
     bool is_executable = true;
 
     virtual void execute(HackeableObject* owner) = 0;
 };
 
-class AccessCamera : HOFunction {
+class AccessCamera : public HOFunction {
 public:
     void execute(HackeableObject* owner);
 };
 
-class ToggleFan : HOFunction{
+class ToggleFan : public HOFunction{
 public:
     void execute(HackeableObject* owner);
 };
 
-class ControlRobot : HOFunction {
+class ControlRobot : public HOFunction {
 public:
     void execute(HackeableObject* owner);
 };

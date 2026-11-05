@@ -2,6 +2,7 @@
 	"name": "sec_cam",
 	"open": "true",
 	"password" : "",
+  "functions" : ["accessCamera"],
 	"files": [],
 	"accessibleObjects": 
 	[
@@ -33,6 +34,7 @@
         "name": "fan",
         "open": "true",
         "password" : "",
+        "functions" : ["toggleFan"],
         "files": 
         [
           {
@@ -60,6 +62,7 @@
         "name": "vcr",
         "open": "true",
         "password" : "",
+        "functions" : ["controlRobot"],
         "files": 
         [
           {
