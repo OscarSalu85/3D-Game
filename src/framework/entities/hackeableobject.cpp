@@ -63,6 +63,24 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 				drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2, ((TextContent*)this->currentContent)->text, tabcolor, 2);
 			}
 
+			if (tab == "configfile") {
+				Vector3 frontcolor = NOTONTOPTAB;
+				Vector3 backcolor = NOTONTOPTAB;
+				tabcolor = NOTONTOPTAB;
+
+				ConfigContent* configfile = (ConfigContent*)this->currentContent;
+				for (const auto& config : configfile->configurations) {
+					frontcolor = whichColor(config->ontopfront,ONTOPTAB, NOTONTOPTAB);
+					backcolor = whichColor(config->ontopback, ONTOPTAB, NOTONTOPTAB);
+
+					drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2 + i, config->name, tabcolor, 2);
+					drawText(x + MARGIN * 8, y + h * 2 + MARGIN * 3 / 2 + i, "<<", backcolor, 2);
+					drawText(x + MARGIN * 9, y + h * 2 + MARGIN * 3 / 2 + i, config->getCurrentOption(), tabcolor, 2);
+					drawText(x + MARGIN * 12, y + h * 2 + MARGIN * 3 / 2 + i, ">>", frontcolor, 2);
+					i += 30;
+				}
+			}
+
 			if (tab == "accobjs") {
 				Vector3 color = OPEN;
 				Vector3 parentColor = OPEN;
@@ -77,10 +95,10 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 				}
 				else {
 					if (parent->open) {
-						parentColor = whichColor(parent->ontop, ONTOPOPEN, OPEN);
+						parentColor = whichColor(parent->ontop, ONTOPOPEN, OPEN) * 0.7f;
 					}
 					else {
-						parentColor = whichColor(parent->ontop, ONTOPCLOSED, CLOSED);
+						parentColor = whichColor(parent->ontop, ONTOPCLOSED, CLOSED) * 0.7f;
 					}
 					drawText(x + MARGIN * 3 / 2 + TABMARGIN* 2/3, y + h * 2 + MARGIN * 3 / 2, this->name, color, 2);
 					drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2, parent->name + " << ", parentColor, 2);
@@ -142,6 +160,34 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 		}
 
 		else {
+			if (tab == "configfile") {
+				int i = 0;
+				ConfigContent* configfile = (ConfigContent*)this->currentContent;
+				for (const auto& config : configfile->configurations) {
+					if (isInsideBox(mp, x + MARGIN * 8, y + h * 2 + MARGIN * 3 / 2 + i, MARGIN, MARGIN)) {
+						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+							std::cout << "Back Pressed: "<< config->name << std::endl;
+							int temp = config->currentidx - 1;
+							if (temp < 0) {
+								temp = config->options.size() - 1;
+							}
+							config->currentidx = temp;
+						}
+						config->ontopback = true;
+					}
+					else config->ontopback = false;
+
+					if (isInsideBox(mp, x + MARGIN * 12, y + h * 2 + MARGIN * 3 / 2 + i, MARGIN, MARGIN)) {
+						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+							std::cout << "Front Pressed: " << config->name << std::endl;
+							config->currentidx = (config->currentidx + 1) % config->options.size();
+						}
+						config->ontopfront = true;
+					}
+					else config->ontopfront = false;
+					i += 30;
+				}
+			}
 			int i = 1;
 			if (isInsideBox(mp, -MARGIN / 2, h * 2, TABMARGIN, MARGIN)) {
 				if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
@@ -166,7 +212,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 			if (tab == "files") {
 				int i = 0;
 				for (const auto& file : this->files) {
-					if (isInsideBox(mp, x + MARGIN / 2, y + h * 2 + MARGIN * 3 / 2 + i, MARGIN * 7 / 2, MARGIN / 2)) {
+					if (isInsideBox(mp, x + MARGIN / 2, y + h * 2 + MARGIN * 3 / 2 + i, MARGIN * 8, MARGIN / 2)) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "file pressed: " << file->name << std::endl;
 							currentContent = file;

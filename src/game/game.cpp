@@ -78,6 +78,7 @@ HackeableObject* constructHackeableObjects(const json& jsonfile) {
 					for (const auto& option : config["options"]) {
 						c->options.push_back(option.get<std::string>());
 					}
+					configfile->configurations.push_back(c);
 				}
 				current->files.push_back(configfile);
 			}
@@ -121,6 +122,7 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	ui_shader = Shader::Get("data/shaders/ui.vs", "data/shaders/ui.fs");
 	quad_mesh = Mesh::Get("data/meshes/quad.obj");
 	ui_background = Texture::Get("data/textures/ui_bg.png");
+	ui_background_darker = Texture::Get("data/textures/ui_bg_darker.png");
 	ui_button = Texture::Get("data/textures/button.png");
 	icon = Texture::Get("data/textures/light.png");
 	SceneParser* parser = new SceneParser();
@@ -173,6 +175,8 @@ void Game::render(void)
 	float pos_x = 0.0f;
 	float pos_y = (float)window_height - height;
 	drawUIQuad(ui_background,ui_shader,quad_mesh,width,height,pos_x,pos_y, false);
+	if(!currentHO->enteringpassword)
+		drawUIQuad(ui_background_darker, ui_shader, quad_mesh, width, 40.0f, pos_x, pos_y, false);
 	//drawUIQuad(ui_button, ui_shader, quad_mesh, width/4, height/2, pos_x+20, pos_y+20, true);
 
 	currentHO->render(width,height,0,0,true);
@@ -228,7 +232,7 @@ void Game::onKeyDown( SDL_KeyboardEvent event )
 			if(!currentHO->writtenpassword.empty()) currentHO->writtenpassword.pop_back();
 		}
 		else {
-			if(currentHO->writtenpassword.length()<= 10 ) currentHO->writtenpassword += tolower(event.keysym.sym);
+			if(currentHO->writtenpassword.length()<= 10) currentHO->writtenpassword += tolower(event.keysym.sym);
 		}
 	}
 }

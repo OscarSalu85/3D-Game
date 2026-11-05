@@ -39,6 +39,7 @@ public:
 	Shader* ui_shader;
 	Mesh* quad_mesh;
 	Texture* ui_background;
+	Texture* ui_background_darker;
 	Texture* ui_button;
 
 	bool on_top = false;

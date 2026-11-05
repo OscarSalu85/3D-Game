@@ -9,12 +9,15 @@ public:
 	virtual ~Configuration() {};
 	std::string name;
 	int currentidx = 0;
-	std::string value = "";
 	std::vector<std::string> options;
+	bool ontopfront = false;
+	bool ontopback = false;
 
-	void updateValue(int idx) {
-		value = options[idx];
-		currentidx = idx;
+	std::string getCurrentOption() {
+		if (currentidx >= 0 && currentidx < options.size()) {
+			return options[currentidx];
+		}
+		return "";
 	}
 };
 
