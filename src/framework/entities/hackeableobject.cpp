@@ -5,57 +5,92 @@
 
 #define TABMARGIN 200.f
 #define MARGIN 30.f
-#define NOTONTOPTAB Vector3(1, 1, 1);
-#define ONTOPTAB Vector3(0.5, 0.5, 0.5);
-#define OPEN Vector3(0, 1, 0);
-#define CLOSED Vector3(1, 0, 0);
-#define ONTOPOPEN Vector3(0, 0.5, 0);
-#define ONTOPCLOSED Vector3(0.5, 0, 0);
+#define NOTONTOPTAB Vector3(1, 1, 1)
+#define ONTOPTAB Vector3(0.5, 0.5, 0.5)
+#define OPEN Vector3(0, 1, 0)
+#define CLOSED Vector3(1, 0, 0)
+#define ONTOPOPEN Vector3(0, 0.5, 0)
+#define ONTOPCLOSED Vector3(0.5, 0, 0)
+
+bool isInsideBox(Vector2 mp, float min_x, float min_y, float width, float height) {
+	if (mp.x >= min_x && mp.x <= min_x + width && mp.y >= min_y && mp.y <= min_y + height) {
+		return true;
+	}
+	return false;
+}
+
+Vector3 whichColor(bool ontop, Vector3 ontopcolor, Vector3 notontopcolor) {
+	Vector3 color = notontopcolor;
+	if (ontop) color = ontopcolor;
+	return color;
+}
 
 void HackeableObject::render(float w, float h, float x, float y, bool root) {
 	if (root) {
+		// Accessible Objects tab
 		int i = 1;
-		Vector3 tabcolor = NOTONTOPTAB;
-		if (ontopao) {
-			tabcolor = ONTOPTAB;
-		}
-
+		Vector3 tabcolor = whichColor(ontopao, ONTOPTAB, NOTONTOPTAB);
 		drawText(x + MARGIN / 2, y + h * 2 + MARGIN / 2, "accesible_objects", tabcolor, 2);
+
+		// Content tab
 		if (this->files.size() != 0)
 		{
-			tabcolor = NOTONTOPTAB;
-			if (ontopfiles) {
-				tabcolor = ONTOPTAB;
-			}
+			tabcolor = whichColor(ontopfiles, ONTOPTAB, NOTONTOPTAB);
 			drawText(x + MARGIN / 2 + TABMARGIN * i, y + h * 2 + MARGIN / 2, "content", tabcolor, 2);
 			i++;
 		}
-
+		// Files rendering
 		if (tab == "files") {
 			int i = 0;
 			for (const auto& file : this->files) {
-				Vector3 tabcolor = NOTONTOPTAB;
-				if (file->ontop) {
-					tabcolor = ONTOPTAB;
-				}
-				drawText(MARGIN + x + MARGIN / 2, MARGIN + y + h * 2 + MARGIN / 2 + i, file->name, tabcolor, 2);
+				tabcolor = whichColor(file->ontop, ONTOPTAB, NOTONTOPTAB);
+				drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2 + i, file->name, tabcolor, 2);
 				i += 30;
 			}
 		}
+		// TextFiles
 		if (tab == "textfile") {
 			tabcolor = NOTONTOPTAB;
-			drawText(MARGIN + x + MARGIN / 2, MARGIN + y + h * 2 + MARGIN / 2, ((TextContent*)this->currentContent)->text, tabcolor, 2);
+			drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2, ((TextContent*)this->currentContent)->text, tabcolor, 2);
+		}
+
+		if (tab == "accobjs") {
+			Vector3 color = OPEN;
+			Vector3 parentColor = OPEN;
+			if (this->open) {
+				color = whichColor(ontop, ONTOPOPEN, OPEN);
+			}
+			else {
+				color = whichColor(ontop, ONTOPCLOSED, CLOSED);
+			}
+			if (!parent) {
+				drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2, this->name, color, 2);
+			}
+			else {
+				if (parent->open) {
+					parentColor = whichColor(parent->ontop, ONTOPOPEN, OPEN);
+				}
+				else {
+					parentColor = whichColor(parent->ontop, ONTOPCLOSED, CLOSED);
+				}
+				drawText(x + MARGIN * 3 / 2 + TABMARGIN* 2/3, y + h * 2 + MARGIN * 3 / 2, this->name, color, 2);
+				drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2, parent->name + " << ", parentColor, 2);
+			}
 		}
 	}
-
+	// Recursive rendering of accessible objects 
 	if (tab == "accobjs") {
-		Vector3 color = OPEN;
-		if (ontop) color = ONTOPOPEN;
-		if (!this->open) {
-			color = CLOSED;
-			if (ontop) color = ONTOPCLOSED;
+		if (!root) {
+			Vector3 color = OPEN;
+			if (this->open) {
+				color = whichColor(ontop, ONTOPOPEN, OPEN);
+			}
+			else {
+				color = whichColor(ontop, ONTOPCLOSED, CLOSED);
+			}
+
+			drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2, this->name, color, 2);
 		}
-		drawText(MARGIN + x + MARGIN / 2, MARGIN + y + h * 2 + MARGIN / 2, this->name, color, 2);
 		//if (this->accessibleObjects.size() != 0 && this->open){
 		if (this->accessibleObjects.size() != 0) {
 			int i = 0;
@@ -71,8 +106,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 	Vector2 mp = Input::mouse_position;
 	if (root) {
 		int i = 1;
-		Vector3 tabcolor = NOTONTOPTAB;
-		if (mp.y > h * 2 && mp.y < h * 2 + MARGIN*3/2 && mp.x > - MARGIN / 2 && mp.x < TABMARGIN + MARGIN/2){
+		if (isInsideBox(mp,-MARGIN / 2, h*2, TABMARGIN, MARGIN)) {
 			if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 				std::cout << "Accessible Objects pressed " << std::endl;
 				tab = "accobjs";
@@ -82,7 +116,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 		else this->ontopao = false;
 
 		if (this->files.size() != 0) {
-			if (mp.y > h * 2 && mp.y < h * 2 + MARGIN * 3 / 2 && mp.x > TABMARGIN + MARGIN / 2 && mp.x < TABMARGIN * 2 + MARGIN / 2) {
+			if (isInsideBox(mp, TABMARGIN + MARGIN / 2, h * 2, TABMARGIN, MARGIN)) {
 				if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 					std::cout << "Files pressed " << std::endl;
 					Game::instance->currentHO = this;
@@ -95,7 +129,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 		if (tab == "files") {
 			int i = 0;
 			for (const auto& file : this->files) {
-				if (mp.y > MARGIN + y + h * 2 + MARGIN / 2 + i && mp.y < i + MARGIN * 3 / 2 + y + h * 2 + MARGIN / 2 && mp.x > x + -MARGIN / 2 && mp.x < x + MARGIN * 4) {
+				if (isInsideBox(mp, x + MARGIN/2, y + h * 2 + MARGIN * 3 / 2 + i, MARGIN * 7 / 2, MARGIN/ 2)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "file pressed: " << file->name << std::endl;
 						currentContent = file;
@@ -110,19 +144,88 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				i += 30;
 			}
 		}
+		if (tab == "accobjs") {
+			if (!parent) {
+				if (isInsideBox(mp,x + MARGIN * 3 / 2, MARGIN * 3 / 2 + y + h * 2, MARGIN * 7 / 2, MARGIN / 2)) {
+					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+						std::cout << "Object pressed: " << this->name << std::endl;
+						if (this->open) {
+							Game::instance->currentHO = this;
+							this->ontop = false;
+						}
+						else {
+							std::cout << "Object is closed " << std::endl;
+							Game::instance->currentHO = this;
+							this->ontop = false;
+						}
+
+					}
+					this->ontop = true;
+				}
+				else this->ontop = false;
+			}
+			else {
+				if (isInsideBox(mp, x + TABMARGIN * 2 / 3 + MARGIN, MARGIN * 3 / 2 + y + h * 2, MARGIN * 7 / 2, MARGIN / 2)) {
+					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+						std::cout << "Object pressed: " << this->name << std::endl;
+						if (this->open) {
+							Game::instance->currentHO = this;
+							this->ontop = false;
+						}
+						else {
+							std::cout << "Object is closed " << std::endl;
+							Game::instance->currentHO = this;
+							this->ontop = false;
+						}
+
+					}
+					this->ontop = true;
+				}
+				else this->ontop = false;
+
+				if (isInsideBox(mp, x + MARGIN, MARGIN * 3 / 2 + y + h * 2, MARGIN * 4, MARGIN / 2)) {
+					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+						std::cout << "Object pressed: " << parent->name << std::endl;
+						if (this->open) {
+							Game::instance->currentHO = parent;
+							parent->ontop = false;
+						}
+						else {
+							std::cout << "Object is closed " << std::endl;
+							Game::instance->currentHO = parent;
+							parent->ontop = false;
+						}
+
+					}
+					parent->ontop = true;
+				}
+				else parent->ontop = false;
+			}
+		}
 	}
 
 	if (tab == "accobjs") {
-		if (mp.y > MARGIN + y + h * 2 + MARGIN / 2 && mp.y < MARGIN * 3 / 2 + y + h * 2 + MARGIN / 2 && mp.x > x + -MARGIN / 2 && mp.x < x + MARGIN * 4) {
-			if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
-				std::cout << "Object pressed: " << this->name << std::endl;
-				Game::instance->currentHO = this;
-			}
-			this->ontop = true;
-		}
-		else this->ontop = false;
+		if (!root) {
+			if (isInsideBox(mp, x + -MARGIN / 2, MARGIN * 3 / 2 + y + h * 2, MARGIN * 7 / 2, MARGIN/2)) {
+				if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+					std::cout << "Object pressed: " << this->name << std::endl;
+					if (this->open) {
+						Game::instance->currentHO = this;
+						this->ontop = false;
+					}
+					else {
+						std::cout << "Object is closed " << std::endl;
+						Game::instance->currentHO = this;
+						this->ontop = false;
+					}
 
-		if (this->accessibleObjects.size() != 0) {
+				}
+				this->ontop = true;
+			}
+			else this->ontop = false;
+		}
+		//if (this->accessibleObjects.size() != 0 && this->open) {
+		if (this->accessibleObjects.size() != 0){
 			int i = 0;
 			for (const auto& child : this->accessibleObjects) {
 				i += 30;
