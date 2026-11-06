@@ -143,9 +143,9 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	sec_camera->setPerspective(70.f, window_width / (float)window_height, 0.1f, 10000.f); 
 
 	// Robot Camera
-	sec_camera = new Camera();
-	sec_camera->lookAt(Vector3(0.f, 100.f, 100.f), Vector3(0.f, 0.f, 0.f), Vector3(0.f, 1.f, 0.f)); 
-	sec_camera->setPerspective(70.f, window_width / (float)window_height, 0.1f, 10000.f);
+	rob_camera = new Camera();
+	rob_camera->lookAt(Vector3(0.f, 100.f, 100.f), Vector3(0.f, 0.f, 0.f), Vector3(0.f, 1.f, 0.f));
+	rob_camera->setPerspective(70.f, window_width / (float)window_height, 0.1f, 10000.f);
 
 	//shader = Shader::Get("data/shaders/basic.vs", "data/shaders/cel shading.fs");
 	shader = Shader::Get("data/shaders/basic.vs", "data/shaders/phong.fs");

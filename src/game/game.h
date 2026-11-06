@@ -51,7 +51,6 @@ public:
 
 	//some vars
 	Camera* camera; //our global camera
-
 	Camera* sec_camera; 
 	Camera* rob_camera; 
 
