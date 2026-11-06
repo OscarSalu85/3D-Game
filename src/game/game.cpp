@@ -44,6 +44,41 @@ json* loadHOJson(const std::string& filepath) {
 	std::cout << "Json file loaded successfully: " << filepath << std::endl;
 	return new json(root_json);
 }
+void constructCameraFromJson(const json& camera_json) {
+	for (const auto& c : camera_json) {
+		Camera* new_camera = new Camera();
+
+		Vector3 eye(
+			c["eye"][0].get<float>(),
+			c["eye"][1].get<float>(),
+			c["eye"][2].get<float>()
+		);
+
+		Vector3 center(
+			c["center"][0].get<float>(),
+			c["center"][1].get<float>(),
+			c["center"][2].get<float>()
+		);
+
+		Vector3 up(
+			c["up"][0].get<float>(),
+			c["up"][1].get<float>(),
+			c["up"][2].get<float>()
+		);
+		float fov = c.value("fov", 70.0f);
+		float near_plane = c.value("near", 0.1f);
+		float far_plane = c.value("far", 10000.0f);
+		float aspect = (float)Game::instance->window_width / (float)Game::instance->window_height;
+		new_camera->lookAt(eye, center, up);
+		new_camera->setPerspective(fov, aspect, near_plane, far_plane);
+		if (c.value("name", "") == "Sec_Camera") {
+			Game::instance->sec_camera = new_camera;
+		}
+		else 
+			delete new_camera; 
+	}
+	return;
+}
 
 HackeableObject* constructHackeableObjects(const json& jsonfile) {
 	HackeableObject* current = new HackeableObject();
@@ -133,14 +168,11 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	glEnable( GL_DEPTH_TEST ); //check the occlusions using the Z buffer
 
 	// Default Camera (Only for testing)
-	camera = new Camera();
-	camera->lookAt(Vector3(0.f,100.f, 100.f),Vector3(0.f,0.f,0.f), Vector3(0.f,1.f,0.f)); //position the camera and point to 0,0,0
-	camera->setPerspective(70.f,window_width/(float)window_height,0.1f,10000.f); //set the projection, we want to be perspective
+	camera = nullptr;
 
 	// Security Camera
-	sec_camera = new Camera();
-	sec_camera->lookAt(Vector3(0.f, 100.f, 100.f), Vector3(0.f, 0.f, 0.f), Vector3(0.f, 1.f, 0.f)); 
-	sec_camera->setPerspective(70.f, window_width / (float)window_height, 0.1f, 10000.f); 
+	json* cam_json = loadHOJson("data/cameras.json");
+	constructCameraFromJson(*cam_json);
 
 	// Robot Camera
 	rob_camera = new Camera();
@@ -220,14 +252,14 @@ void Game::update(double seconds_elapsed)
 	// Mouse input to rotate the cam
 	if (Input::isMousePressed(SDL_BUTTON_LEFT) || mouse_locked) //is left button pressed?
 	{
-		if (current_camera == "test_cam") {
+		if (current_camera == "test_cam" && camera) {
 			camera->rotate(Input::mouse_delta.x * 0.005f, Vector3(0.0f, -1.0f, 0.0f));
 			camera->rotate(Input::mouse_delta.y * 0.005f, camera->getLocalVector(Vector3(-1.0f, 0.0f, 0.0f)));
 		}
 	}
 	if (!currentHO->enteringpassword) {
 		// Async input to move the camera around
-		if (current_camera == "test_cam") {
+		if (current_camera == "test_cam" && camera) {
 			if (Input::isKeyPressed(SDL_SCANCODE_LSHIFT)) speed *= 10; //move faster with left shift
 			if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP)) camera->move(Vector3(0.0f, 0.0f, 1.0f) * speed);
 			if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) camera->move(Vector3(0.0f, 0.0f, -1.0f) * speed);
