@@ -74,6 +74,9 @@ void constructCameraFromJson(const json& camera_json) {
 		if (c.value("name", "") == "Sec_Camera") {
 			Game::instance->sec_camera = new_camera;
 		}
+		else if(c.value("name", "") == "Robot_Camera") {
+			Game::instance->rob_camera = new_camera;
+		}
 		else 
 			delete new_camera; 
 	}
@@ -170,14 +173,9 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	// Default Camera (Only for testing)
 	camera = nullptr;
 
-	// Security Camera
+	// Security Camera and Robot Camera
 	json* cam_json = loadHOJson("data/cameras.json");
 	constructCameraFromJson(*cam_json);
-
-	// Robot Camera
-	rob_camera = new Camera();
-	rob_camera->lookAt(Vector3(0.f, 100.f, 100.f), Vector3(0.f, 0.f, 0.f), Vector3(0.f, 1.f, 0.f));
-	rob_camera->setPerspective(70.f, window_width / (float)window_height, 0.1f, 10000.f);
 
 	//shader = Shader::Get("data/shaders/basic.vs", "data/shaders/cel shading.fs");
 	shader = Shader::Get("data/shaders/basic.vs", "data/shaders/phong.fs");
