@@ -37,7 +37,7 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 		}
 		else {
 			// Accessible Objects tab
-			int i = 1;
+			int i = 0;
 			Vector3 tabcolor = whichColor(ontopao, ONTOPTAB, NOTONTOPTAB);
 			drawText(x + MARGIN / 2, y + h * 2 + MARGIN / 2, "accesible_objects", tabcolor, 2);
 
@@ -45,15 +45,32 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 			if (this->files.size() != 0)
 			{
 				tabcolor = whichColor(ontopfiles, ONTOPTAB, NOTONTOPTAB);
-				drawText(x + MARGIN / 2 + TABMARGIN * i, y + h * 2 + MARGIN / 2, "content", tabcolor, 2);
+				drawText(x + MARGIN / 2 + TABMARGIN + TABMARGIN / 2 * i, y + h * 2 + MARGIN / 2, "content", tabcolor, 2);
 				i++;
 			}
+			// Functions 
+			if (this->functions.size() != 0)
+			{
+				tabcolor = whichColor(ontopfunctions, ONTOPTAB, NOTONTOPTAB);
+				drawText(x + MARGIN / 2 + TABMARGIN + TABMARGIN / 2 * i, y + h * 2 + MARGIN / 2, "functions", tabcolor, 2);
+				i++;
+			}
+
 			// Files rendering
 			if (tab == "files") {
 				int i = 0;
 				for (const auto& file : this->files) {
 					tabcolor = whichColor(file->ontop, ONTOPTAB, NOTONTOPTAB);
 					drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2 + i, file->name, tabcolor, 2);
+					i += 30;
+				}
+			}
+
+			if (tab == "functions") {
+				int i = 0;
+				for (const auto& f : this->functions) {
+					tabcolor = whichColor(f->ontop, ONTOPTAB, NOTONTOPTAB);
+					drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2 + i, f->name, tabcolor, 2);
 					i += 30;
 				}
 			}
@@ -198,8 +215,9 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 			}
 			else this->ontopao = false;
 
+			i = 0;
 			if (this->files.size() != 0) {
-				if (isInsideBox(mp, TABMARGIN + MARGIN / 2, h * 2, TABMARGIN, MARGIN)) {
+				if (isInsideBox(mp, i * TABMARGIN / 2 + TABMARGIN + MARGIN / 2, h * 2, TABMARGIN / 2, MARGIN)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Files pressed " << std::endl;
 						Game::instance->currentHO = this;
@@ -208,7 +226,21 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					this->ontopfiles = true;
 				}
 				else this->ontopfiles = false;
+				i++;
 			}
+
+			if (this->functions.size() != 0) {
+				if (isInsideBox(mp, i * TABMARGIN / 2 + TABMARGIN + MARGIN / 2, h * 2, TABMARGIN / 2, MARGIN)) {
+					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+						std::cout << "Functions pressed " << std::endl;
+						Game::instance->currentHO = this;
+						this->tab = "functions";
+					}
+					this->ontopfunctions = true;
+				}
+				else this->ontopfunctions = false;
+			}
+
 			if (tab == "files") {
 				int i = 0;
 				for (const auto& file : this->files) {
@@ -227,7 +259,22 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					i += 30;
 				}
 			}
-			if (tab == "accobjs") {
+
+			else if (tab == "functions") {
+				int i = 0;
+				for (const auto& f : this->functions) {
+					if (isInsideBox(mp, x + MARGIN / 2, y + h * 2 + MARGIN * 3 / 2 + i, MARGIN * 8, MARGIN / 2)) {
+						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+							std::cout << "function pressed: " << f->name << std::endl;
+							f->execute(this);
+						}
+						f->ontop = true;
+					}
+					else f->ontop = false;
+					i += 30;
+				}
+			}
+			else if (tab == "accobjs") {
 				if (!parent) {
 					if (isInsideBox(mp, x + MARGIN * 3 / 2, MARGIN * 3 / 2 + y + h * 2, MARGIN * 7 / 2, MARGIN / 2)) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {

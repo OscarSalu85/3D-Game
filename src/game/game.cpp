@@ -8,6 +8,7 @@
 #include "framework/entities/world.h"
 #include "framework/entities/hackeableobject.h"
 #include "framework/entities/content.h"
+#include "framework/entities/functions.h"
 #include "framework/entities/entitymesh.h"
 #include "framework/scene_parser.h"
 
@@ -57,9 +58,23 @@ HackeableObject* constructHackeableObjects(const json& jsonfile) {
 		current->password = jsonfile.value("password", "");
 	}
 	if (jsonfile.contains("functions") && jsonfile["functions"].is_array()) {
-	
-	
-	
+		for (const auto& f : jsonfile["functions"]) {
+			if (f == "accessCamera") {
+				AccessCamera* cameraFunction = new AccessCamera();
+				cameraFunction->name = f;
+				current->functions.push_back(cameraFunction);
+			}
+			else if (f == "toggleFan") {
+				ToggleFan* fanFunction = new ToggleFan();
+				fanFunction->name = f;
+				current->functions.push_back(fanFunction);
+			}
+			else if (f == "controlRobot") {
+				ControlRobot* robotFunction = new ControlRobot();
+				robotFunction->name = f;
+				current->functions.push_back(robotFunction);
+			}
+		}
 	}
 	if (jsonfile.contains("files") && jsonfile["files"].is_array()) {
 		for (const auto& f : jsonfile["files"]) {
@@ -138,7 +153,7 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	quad_mesh = Mesh::Get("data/meshes/quad.obj");
 	ui_background = Texture::Get("data/textures/ui_bg.png");
 	ui_background_darker = Texture::Get("data/textures/ui_bg_darker.png");
-	ui_button = Texture::Get("data/textures/button.png");
+	//ui_button = Texture::Get("data/textures/button.png");
 	icon = Texture::Get("data/textures/light.png");
 	SceneParser* parser = new SceneParser();
 	parser->parse("data/myscene.scene", World::instance->root);

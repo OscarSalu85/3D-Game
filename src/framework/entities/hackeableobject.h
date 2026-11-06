@@ -31,6 +31,7 @@ public:
 	HackeableObject* parent = nullptr;
 	std::vector<HackeableObject*> accessibleObjects;
 	std::vector<Content*> files;
+	std::vector<HOFunction*> functions;
 
 	Content* currentContent = nullptr;
 

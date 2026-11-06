@@ -9,6 +9,7 @@ public:
     virtual ~HOFunction() {}; 
     std::string name;
     bool is_executable = true;
+    bool ontop = false;
 
     virtual void execute(HackeableObject* owner) = 0;
 };
