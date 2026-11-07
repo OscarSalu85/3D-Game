@@ -153,25 +153,22 @@ HackeableObject* constructHackeableObjects(const json& jsonfile) {
 }
 
 void linkHackableObjectsToMeshes(HackeableObject* horoot, Entity* eroot) {
-	if (!horoot || !eroot) { 
-		std::cout << "WARNING: Tried to link, but HO or Root is null!" << std::endl;
-		return; 
-	}
+	if (!horoot || !eroot) return; 
+	
 
 	//iterate through all entities
 	for (Entity* child : eroot->children) {
 		EntityMesh* mesh_child = dynamic_cast<EntityMesh*>(child);
-		std::cout << "Linked HO '" << mesh_child->name << std::endl;
 
-		// If the names match, link them!
-		if (mesh_child && mesh_child->name.find(horoot->name) != std::string::npos) {
+		std::string entity_name = "scene/" + horoot->name + "/" + horoot->name + ".obj";
+		if (mesh_child && mesh_child->name == entity_name) {
 			horoot->object = mesh_child;
-			std::cout << "Successfully linked JSON '" << horoot->name << "' to Mesh '" << mesh_child->name << "'" << std::endl;
+			std::cout << "Linked " << horoot->name << " to mesh " << mesh_child->name << std::endl;
 			break; 
 		}
 	}
 
-	// Recursively do this for all accessible child objects
+	//Iteate through all hackable object childrensrecursively
 	for (HackeableObject* child_ho : horoot->accessibleObjects) {
 		linkHackableObjectsToMeshes(child_ho, eroot);
 	}
