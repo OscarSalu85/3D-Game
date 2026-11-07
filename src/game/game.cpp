@@ -152,6 +152,31 @@ HackeableObject* constructHackeableObjects(const json& jsonfile) {
 	return current;
 }
 
+void linkHackableObjectsToMeshes(HackeableObject* horoot, Entity* eroot) {
+	if (!horoot || !eroot) { 
+		std::cout << "WARNING: Tried to link, but HO or Root is null!" << std::endl;
+		return; 
+	}
+
+	//iterate through all entities
+	for (Entity* child : eroot->children) {
+		EntityMesh* mesh_child = dynamic_cast<EntityMesh*>(child);
+		std::cout << "Linked HO '" << mesh_child->name << std::endl;
+
+		// If the names match, link them!
+		if (mesh_child && mesh_child->name.find(horoot->name) != std::string::npos) {
+			horoot->object = mesh_child;
+			std::cout << "Successfully linked JSON '" << horoot->name << "' to Mesh '" << mesh_child->name << "'" << std::endl;
+			break; 
+		}
+	}
+
+	// Recursively do this for all accessible child objects
+	for (HackeableObject* child_ho : horoot->accessibleObjects) {
+		linkHackableObjectsToMeshes(child_ho, eroot);
+	}
+}
+
 Game::Game(int window_width, int window_height, SDL_Window* window)
 {
 	this->window_width = window_width;
@@ -192,6 +217,8 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	json *ho_json = loadHOJson("data/hackeableObjects/ho.json");
 	rootHO = constructHackeableObjects(*ho_json);
 	currentHO = rootHO;
+
+	linkHackableObjectsToMeshes(rootHO, World::instance->root);
 	
 	// Hide the cursor
 	SDL_ShowCursor(!mouse_locked); //hide or show the mouse
@@ -267,12 +294,47 @@ void Game::update(double seconds_elapsed)
 
 		//Movement for the security camera
 		else if (current_camera == "sec_cam") {
-		
-		}
+			float turn_speed = 1.0f * seconds_elapsed;
+			float max_angle = 45.0f * DEG2RAD;
+			static float current_angle = 0.0f;
 
+			if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) {
+				if (current_angle < max_angle) {
+					sec_camera->rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+					current_angle += turn_speed;
+				}
+			}
+			if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) {
+				if (current_angle > -max_angle) {
+					sec_camera->rotate(turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+					current_angle -= turn_speed;
+				}
+			}
+		}
+		
 		//Movement for the robot camera
 		else if (current_camera == "rob_cam") {
-		
+			if (currentHO->object) {
+				EntityMesh* robot_mesh = currentHO->object;
+
+				float move_speed = 10.0f * seconds_elapsed;
+				float turn_speed = 2.0f * seconds_elapsed;
+
+				if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP)) robot_mesh->model.translate(-move_speed, 0.0f, 0.0f);
+				if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) robot_mesh->model.translate(move_speed, 0.0f, 0.0f);
+				if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) robot_mesh->model.rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+				if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) robot_mesh->model.rotate(turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+
+				Vector3 robot_pos = robot_mesh->model.getTranslation();
+				Vector3 robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
+				Vector3 robot_up = robot_mesh->model.topVector();
+
+				Vector3 camera_eye = robot_pos + Vector3(0.0f, 0.6f, 0.0f);
+
+				Vector3 camera_center = camera_eye + robot_front;
+
+				rob_camera->lookAt(camera_eye, camera_center, robot_up);
+			}
 		}
 
 		if (Input::isKeyPressed(SDL_SCANCODE_Y)) light_position.y += 0.1f * speed;
