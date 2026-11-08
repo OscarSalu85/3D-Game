@@ -21,7 +21,14 @@ void EntityMesh::render(Camera* camera)
 	//std::cout << "Set uniforms: " << std::endl;
 	shader->setUniform("u_color", Vector4(1, 1, 1, 1));
 	shader->setUniform("u_model", model);
-	shader->setUniform("u_light_position", Game::instance->light_position);
+
+	//Lights
+	shader->setUniform("u_light_position", Game::instance->light->position);
+	shader->setUniform("u_light_color", Game::instance->light->color);
+	shader->setUniform("u_light_intensity", Game::instance->light->intensity);
+	shader->setUniform("u_light_radius", Game::instance->light->radius);
+
+	shader->setUniform("u_camera_position", camera->eye);
 	shader->setUniform("u_viewprojection", camera->viewprojection_matrix);
 
 	//std::cout << "Set texture: " << std::endl;
@@ -29,7 +36,6 @@ void EntityMesh::render(Camera* camera)
 	//shader->setTexture("u_texture", Game::instance->texture, 0);
 
 	// Do the draw call
-	// std::cout << "Render: " << std::endl;
 	mesh->render(GL_TRIANGLES);
 
 	Vector3 pos = model.getTranslation();

@@ -12,6 +12,8 @@
 #include "graphics/shader.h"
 #include "graphics/mesh.h"
 #include "graphics/texture.h"
+#include "graphics/light.h"
+
 
 class Game
 {
@@ -44,7 +46,7 @@ public:
 
 	bool on_top = false;
 
-	Vector3 light_position = Vector3(0.0f, 10.0f, 5.0f);
+	Light* light = nullptr;
 
 	HackeableObject* currentHO = nullptr;
 	HackeableObject* rootHO = nullptr;
