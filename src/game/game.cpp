@@ -23,7 +23,8 @@ using json = nlohmann::json;
 Mesh* mesh = NULL;
 Texture* icon = NULL;
 //Shader* shader = NULL;
-float angle = 0;
+float angle_h = 0;
+float angle_v = 0;
 float mouse_speed = 100.0f;
 
 Game* Game::instance = NULL;
@@ -259,6 +260,8 @@ void Game::render(void)
 	glViewport(0, 0, window_width, window_height);
 	// Render the FPS, Draw Calls, etc
 	drawText(2, 2, getGPUStats(), Vector3(1, 1, 1), 2);
+	//std::string angle = "angle" + std::to_string(angle_h) + "," + std::to_string(angle_v);
+	//drawText(2, 30, angle, Vector3(1, 1, 1), 2);
 
 	// Render UI
 	float width = (float)window_width;
@@ -300,21 +303,40 @@ void Game::update(double seconds_elapsed)
 
 		//Movement for the security camera
 		else if (current_camera == "sec_cam") {
-			float turn_speed = 1.0f * seconds_elapsed;
+			float turn_speed = 1.0f * seconds_elapsed * camera->fov / 60;
+			float zoom_speed = 30.0f * seconds_elapsed;
 			float max_angle = 45.0f * DEG2RAD;
-			static float current_angle = 0.0f;
+			static float yaw = 0.0f;
+			static float pitch = 0.0f;
+			yaw = std::clamp(yaw, -max_angle, max_angle);
+			pitch = std::clamp(pitch, -max_angle/3, max_angle);
+			Matrix44 mYaw;
+			mYaw.setRotation(yaw, Vector3(0, 1, 0));
+			Matrix44 mPitch;
+			mPitch.setRotation(pitch, Vector3(-1, 0, 0));
 
+			Matrix44 mRotation = mPitch * mYaw;
+			Vector3 front = mRotation.frontVector().normalize();
+			camera->lookAt(camera->eye, camera->eye + front, mRotation.topVector());
+
+			if (Input::isKeyPressed(SDL_SCANCODE_Q)) {
+				if (camera->fov < 60)camera->fov += zoom_speed;
+			}
+
+			if (Input::isKeyPressed(SDL_SCANCODE_E)) {
+				if (camera->fov > 2)camera->fov -= zoom_speed;
+			}
 			if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) {
-				if (current_angle < max_angle) {
-					sec_camera->rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
-					current_angle += turn_speed;
-				}
+				yaw -= turn_speed;
 			}
 			if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) {
-				if (current_angle > -max_angle) {
-					sec_camera->rotate(turn_speed, Vector3(0.0f, 1.0f, 0.0f));
-					current_angle -= turn_speed;
-				}
+				yaw += turn_speed;
+			}
+			if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP)) {
+				pitch -= turn_speed;
+			}
+			if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) {
+				pitch += turn_speed;
 			}
 		}
 		
