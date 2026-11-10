@@ -160,7 +160,6 @@ void linkHackableObjectsToMeshes(HackeableObject* horoot, Entity* eroot) {
 	//iterate through all entities
 	for (Entity* child : eroot->children) {
 		EntityMesh* mesh_child = dynamic_cast<EntityMesh*>(child);
-
 		std::string entity_name = "scene/" + horoot->name + "/" + horoot->name + ".obj";
 		if (mesh_child && mesh_child->name == entity_name) {
 			horoot->object = mesh_child;
@@ -348,20 +347,50 @@ void Game::update(double seconds_elapsed)
 				float move_speed = 10.0f * seconds_elapsed;
 				float turn_speed = 2.0f * seconds_elapsed;
 
-				if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP)) robot_mesh->model.translate(-move_speed, 0.0f, 0.0f);
-				if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) robot_mesh->model.translate(move_speed, 0.0f, 0.0f);
+				Vector3 robot_pos = robot_mesh->model.getTranslation();
+				Vector3 robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
+
 				if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) robot_mesh->model.rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
 				if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) robot_mesh->model.rotate(turn_speed, Vector3(0.0f, 1.0f, 0.0f));
 
-				Vector3 robot_pos = robot_mesh->model.getTranslation();
-				Vector3 robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
+				float move_dir = 0.0f;
+				if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP))   move_dir -= 1.0f;
+				if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) move_dir += 1.0f;
+
+				if (move_dir != 0.0f) {
+					bool isBlocked = false;
+
+					Vector3 move_vec = robot_mesh->model.rotateVector(Vector3(move_dir, 0.0f, 0.0f));
+					Vector3 target_pos = robot_pos + (move_vec.normalize() * move_speed);
+
+					Vector3 sphere_center = target_pos + Vector3(0.0f, 0.2f, 0.0f);
+					float roomba_radius = 0.5f;
+					Vector3 col_point, col_normal;
+
+					for (Entity* entity : World::instance->root->children) {
+						EntityMesh* mesh_entity = dynamic_cast<EntityMesh*>(entity);
+						if (!mesh_entity || mesh_entity == robot_mesh || !mesh_entity->mesh)
+							continue;
+
+						if (mesh_entity->mesh->testSphereCollision(mesh_entity->model, sphere_center, roomba_radius, col_point, col_normal)) {
+							isBlocked = true;
+							break; 
+						}
+					}
+
+					if (!isBlocked) {
+						robot_mesh->model.translate(move_dir * move_speed, 0.0f, 0.0f);
+					}
+				}
+
+				robot_pos = robot_mesh->model.getTranslation();
+				robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
 				Vector3 robot_up = robot_mesh->model.topVector();
 
 				Vector3 camera_eye = robot_pos + Vector3(0.0f, 0.6f, 0.0f);
-
 				Vector3 camera_center = camera_eye + robot_front;
-
 				rob_camera->lookAt(camera_eye, camera_center, robot_up);
+
 			}
 		}
 
