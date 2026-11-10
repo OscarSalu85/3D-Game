@@ -10,4 +10,6 @@ public:
 
 	World();
 	~World();
+
+	std::vector<Entity*> getAllEntities();
 };

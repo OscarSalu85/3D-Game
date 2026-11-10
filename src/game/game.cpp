@@ -363,18 +363,25 @@ void Game::update(double seconds_elapsed)
 					Vector3 move_vec = robot_mesh->model.rotateVector(Vector3(move_dir, 0.0f, 0.0f));
 					Vector3 target_pos = robot_pos + (move_vec.normalize() * move_speed);
 
-					Vector3 sphere_center = target_pos + Vector3(0.0f, 0.2f, 0.0f);
-					float roomba_radius = 0.5f;
 					Vector3 col_point, col_normal;
+					Vector3 sphere_center = target_pos + Vector3(0.0f, 0.2f, 0.0f);
+					float roomba_radius = 1.f; // Reduced from 1.0f to fit robot size
 
-					for (Entity* entity : World::instance->root->children) {
+					for (Entity* entity : World::instance->getAllEntities()) {
 						EntityMesh* mesh_entity = dynamic_cast<EntityMesh*>(entity);
+
+						// Ignore invalid meshes, self, and floor/ground plane
 						if (!mesh_entity || mesh_entity == robot_mesh || !mesh_entity->mesh)
 							continue;
 
+						// Ignore floor or root container objects to prevent constant grounding collision
+						if (mesh_entity->name.find("floor") != std::string::npos)
+							continue;
+
 						if (mesh_entity->mesh->testSphereCollision(mesh_entity->model, sphere_center, roomba_radius, col_point, col_normal)) {
+							std::cout << "Collision detected with: " << mesh_entity->name << std::endl;
 							isBlocked = true;
-							break; 
+							break;
 						}
 					}
 
