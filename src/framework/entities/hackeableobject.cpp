@@ -534,6 +534,40 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 		}
 	}
 
+	if (ho->name == "vcr" && ho->object) {
+		std::string display = ho->getValueByName("display", "Default");
+
+		// Accedemos a la malla asociada al EntityMesh del VCR
+		Mesh* mesh = ho->object->mesh;
+
+		if (display == "Dog") {
+			ho->object->text = Game::instance->dog;
+			if (mesh) {
+				// Actualizamos la textura difusa en todos los materiales de la malla
+				for (auto& pair : mesh->materials) {
+					pair.second.Kd_texture = Game::instance->dog;
+				}
+			}
+		}
+		else if (display == "Cat") {
+			ho->object->text = Game::instance->cat;
+			if (mesh) {
+				for (auto& pair : mesh->materials) {
+					pair.second.Kd_texture = Game::instance->cat;
+				}
+			}
+		}
+		else {
+			ho->object->text = nullptr;
+			if (mesh) {
+				// Restauramos la textura original del archivo vcr.png
+				for (auto& pair : mesh->materials) {
+					pair.second.Kd_texture = Texture::Get("data/scene/vcr/vcr.png");
+				}
+			}
+		}
+	}
+
 	// update camera & movement only for the object currently using the camera
 	if (ho == Game::instance->activeCameraHO && ho->camera) {
 		if (ho->object) {
@@ -590,7 +624,7 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 			robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
 			Vector3 robot_up = robot_mesh->model.topVector();
 
-			Vector3 camera_eye = robot_pos + Vector3(0.0f, 1.5f, 0.0f);
+			Vector3 camera_eye = robot_pos + Vector3(0, 0.5f, 0);
 			Vector3 camera_center = camera_eye + robot_front;
 			ho->camera->lookAt(camera_eye, camera_center, robot_up);
 		}

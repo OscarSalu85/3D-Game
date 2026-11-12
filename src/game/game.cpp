@@ -128,6 +128,9 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	ui_background_darker = Texture::Get("data/textures/ui_bg_darker.png");
 	//ui_button = Texture::Get("data/textures/button.png");
 	icon = Texture::Get("data/textures/light.png");
+
+	dog = Texture::Get("data/textures/dog.png");
+	cat = Texture::Get("data/textures/cat.png");
 	SceneParser* parser = new SceneParser();
 	parser->parse("data/myscene.scene", World::instance->root);
 

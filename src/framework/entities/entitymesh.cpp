@@ -31,9 +31,11 @@ void EntityMesh::render(Camera* camera)
 	shader->setUniform("u_camera_position", camera->eye);
 	shader->setUniform("u_viewprojection", camera->viewprojection_matrix);
 
-	//std::cout << "Set texture: " << std::endl;
-	//shader->setTexture("u_texture", material->diffuse, 0);
-	//shader->setTexture("u_texture", Game::instance->texture, 0);
+	Texture* active_texture = text ? text : (material ? material->diffuse : nullptr);
+	if (active_texture) {
+		shader->setTexture("u_texture", active_texture, 0);
+	}
+
 
 	// Do the draw call
 	mesh->render(GL_TRIANGLES);

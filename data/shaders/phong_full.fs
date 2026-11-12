@@ -4,13 +4,13 @@ varying vec3 v_normal;
 varying vec2 v_uv;
 varying vec4 v_color;
 
+uniform sampler2D u_texture;
 uniform vec4 u_color;
 uniform vec3 u_light_position;
 uniform vec3 u_light_color;
 uniform float u_light_intensity;
 uniform float u_light_radius;
 uniform vec3 u_camera_position;
-uniform sampler2D u_texture;
 
 void main()
 {

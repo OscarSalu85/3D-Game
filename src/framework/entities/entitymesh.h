@@ -13,6 +13,7 @@ class EntityMesh : public Entity{
 public:
 	Mesh *mesh = nullptr;
 	Material* material = nullptr;
+	Texture* text = nullptr;
 
 
 	EntityMesh(Mesh *msh, Material *mat) : Entity()  {

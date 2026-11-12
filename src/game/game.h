@@ -38,6 +38,9 @@ public:
 	Shader* shader;
 	Texture* texture;
 
+	Texture* dog;
+	Texture* cat;
+
 	Shader* ui_shader;
 	Mesh* quad_mesh;
 	Texture* ui_background;
