@@ -19,7 +19,7 @@ void EntityMesh::render(Camera* camera)
 
 	shader->enable();
 	//std::cout << "Set uniforms: " << std::endl;
-	shader->setUniform("u_color", Vector4(1, 1, 1, 1));
+	shader->setUniform("u_color", color);
 	shader->setUniform("u_model", model);
 
 	//Lights
@@ -31,10 +31,12 @@ void EntityMesh::render(Camera* camera)
 	shader->setUniform("u_camera_position", camera->eye);
 	shader->setUniform("u_viewprojection", camera->viewprojection_matrix);
 
+	/*
 	Texture* active_texture = text ? text : (material ? material->diffuse : nullptr);
 	if (active_texture) {
 		shader->setTexture("u_texture", active_texture, 0);
 	}
+	*/
 
 
 	// Do the draw call

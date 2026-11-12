@@ -131,6 +131,7 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 
 	dog = Texture::Get("data/textures/dog.png");
 	cat = Texture::Get("data/textures/cat.png");
+	vcr_def = Texture::Get("data/textures/vcr.png");
 	SceneParser* parser = new SceneParser();
 	parser->parse("data/myscene.scene", World::instance->root);
 

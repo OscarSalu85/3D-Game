@@ -40,6 +40,7 @@ public:
 
 	Texture* dog;
 	Texture* cat;
+	Texture* vcr_def;
 
 	Shader* ui_shader;
 	Mesh* quad_mesh;

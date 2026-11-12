@@ -14,6 +14,7 @@ public:
 	Mesh *mesh = nullptr;
 	Material* material = nullptr;
 	Texture* text = nullptr;
+	Vector4 color = Vector4(1, 1, 1, 1);
 
 
 	EntityMesh(Mesh *msh, Material *mat) : Entity()  {

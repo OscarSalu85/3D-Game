@@ -37,6 +37,10 @@ void main()
 
     vec3 total_lighting = vec3(ambient) + ((diffuse + specular) * attenuation);
 
-    vec4 tex_color = texture2D(u_texture, v_uv) * u_color;
+    vec4 tex_color = texture2D(u_texture, v_uv);
+    float dotprod = dot(normalize(tex_color),normalize(vec4(1,1,1,1)));
+    if(dotprod >= 0.95 && dotprod < 1.1){
+        tex_color = tex_color * u_color;
+    }
     gl_FragColor = vec4(tex_color.rgb * total_lighting, tex_color.a);
 }

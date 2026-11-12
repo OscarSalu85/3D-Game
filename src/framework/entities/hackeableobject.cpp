@@ -562,9 +562,20 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 			if (mesh) {
 				// Restauramos la textura original del archivo vcr.png
 				for (auto& pair : mesh->materials) {
-					pair.second.Kd_texture = Texture::Get("data/scene/vcr/vcr.png");
+					pair.second.Kd_texture = Game::instance->vcr_def;
 				}
 			}
+		}
+
+		std::string color = ho->getValueByName("light_color", "Default");
+		if (color == "Red") {
+			ho->object->color = Vector4(1, 0, 0, 1);
+		}
+		else if (color == "Blue") {
+			ho->object->color = Vector4(0, 0.8, 1, 1);
+		}
+		else {
+			ho->object->color = Vector4(1, 1, 1, 1);
 		}
 	}
 
@@ -624,8 +635,8 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 			robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
 			Vector3 robot_up = robot_mesh->model.topVector();
 
-			Vector3 camera_eye = robot_pos + Vector3(0, 0.5f, 0);
-			Vector3 camera_center = camera_eye + robot_front;
+			Vector3 camera_eye = robot_pos + Vector3(0, 1.2f, 0) - robot_front.normalize()*1.4f;
+			Vector3 camera_center = camera_eye + robot_front - Vector3(0, 0.3f, 0);
 			ho->camera->lookAt(camera_eye, camera_center, robot_up);
 		}
 		else {
