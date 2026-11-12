@@ -6,6 +6,9 @@
 #include "framework/entities/content.h"
 #include "framework/entities/functions.h"
 #include "framework/entities/content.h"
+#include "framework/extra/json.h"
+
+using json = nlohmann::json;
 
 class HackeableObject {
 public:
@@ -37,8 +40,18 @@ public:
 
 	EntityMesh* object = nullptr;
 
+	Camera* camera = nullptr; 
+	bool camera_active = false;
+
 	void render(float w, float h, float x, float y, bool root);
 	void update(float w, float h, float x, float y, bool root);
+
+	static HackeableObject* constructHackeableObjects(const json& jsonfile);
+	static void linkHackableObjectsToMeshes(HackeableObject* horoot, Entity* eroot);
+	static void linkCamerasToHackableObjects(HackeableObject* horoot, const json& camera_json);
+
+	std::string getValueByName(const std::string& config_name, const std::string& default_val = "");
+	static void updateHackableObjectFunctions(HackeableObject* ho, float seconds_elapsed);
 
 };
 

@@ -1,6 +1,6 @@
 [
     {
-        "name": "Robot_Camera",
+        "name": "vcr",
         "eye": [
             10.986,
             -3.532,
@@ -21,7 +21,7 @@
         "far": 100.0
     },
     {
-        "name": "Sec_Camera",
+        "name": "sec_cam",
         "eye": [
             0.0,
             11.0,

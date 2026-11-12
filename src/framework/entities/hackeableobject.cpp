@@ -2,6 +2,8 @@
 #include "framework/utils.h"
 #include "framework/input.h"
 #include "game/game.h"
+#include "framework/entities/world.h"
+
 
 #define TABMARGIN 200.f
 #define MARGIN 30.f
@@ -372,5 +374,268 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				}
 			}
 		}
+	}
+}
+
+
+HackeableObject* HackeableObject::constructHackeableObjects(const json& jsonfile) {
+	HackeableObject* current = new HackeableObject();
+	current->name = jsonfile.value("name", "");
+	std::cout << "Creating: " << current->name << std::endl;
+	std::string open = jsonfile.value("open", "true");
+	if (open == "true") {
+		current->open = true;
+	}
+	else {
+		current->open = false;
+		current->password = jsonfile.value("password", "");
+	}
+	if (jsonfile.contains("functions") && jsonfile["functions"].is_array()) {
+		for (const auto& f : jsonfile["functions"]) {
+			if (f == "accessCamera") {
+				AccessCamera* cameraFunction = new AccessCamera();
+				cameraFunction->name = f;
+				current->functions.push_back(cameraFunction);
+			}
+			else if (f == "toggleFan") {
+				ToggleFan* fanFunction = new ToggleFan();
+				fanFunction->name = f;
+				current->functions.push_back(fanFunction);
+			}
+			else if (f == "controlRobot") {
+				ControlRobot* robotFunction = new ControlRobot();
+				robotFunction->name = f;
+				current->functions.push_back(robotFunction);
+			}
+		}
+	}
+	if (jsonfile.contains("files") && jsonfile["files"].is_array()) {
+		for (const auto& f : jsonfile["files"]) {
+			std::string type = f.value("type", "");
+			if (type == "textfile") {
+				TextContent* textfile = new TextContent();
+				textfile->text = f.value("text", "");
+				textfile->name = f.value("name", "");
+				textfile->type = type;
+				current->files.push_back(textfile);
+			}
+			else if (type == "configfile") {
+				ConfigContent* configfile = new ConfigContent();
+				configfile->name = f.value("name", "");
+				configfile->type = type;
+				for (const auto& config : f["configurations"])
+				{
+					Configuration* c = new Configuration();
+					c->name = config.value("name", "");
+					c->currentidx = 0;
+					for (const auto& option : config["options"]) {
+						c->options.push_back(option.get<std::string>());
+					}
+					configfile->configurations.push_back(c);
+				}
+				current->files.push_back(configfile);
+			}
+		}
+	}
+	if (jsonfile.contains("accessibleObjects") && jsonfile["accessibleObjects"].is_array()) {
+		for (const auto& ao : jsonfile["accessibleObjects"]) {
+			HackeableObject* child = constructHackeableObjects(ao);
+			current->accessibleObjects.push_back(child);
+			child->parent = current;
+		}
+	}
+	return current;
+}
+
+void HackeableObject::linkHackableObjectsToMeshes(HackeableObject* horoot, Entity* eroot) {
+	if (!horoot || !eroot) return;
+
+
+	//iterate through all entities
+	for (Entity* child : eroot->children) {
+		EntityMesh* mesh_child = dynamic_cast<EntityMesh*>(child);
+		std::string entity_name = "scene/" + horoot->name + "/" + horoot->name + ".obj";
+		if (mesh_child && mesh_child->name == entity_name) {
+			horoot->object = mesh_child;
+			std::cout << "Linked " << horoot->name << " to mesh " << mesh_child->name << std::endl;
+			break;
+		}
+	}
+
+	//iterate through all hackable object childrens recursively
+	for (HackeableObject* child_ho : horoot->accessibleObjects) {
+		linkHackableObjectsToMeshes(child_ho, eroot);
+	}
+}
+
+
+void HackeableObject::linkCamerasToHackableObjects(HackeableObject* horoot, const json& camera_json) {
+	if (!horoot) return;
+
+	// look for a camera in json with the same name as this ho
+	for (size_t i = 0; i < camera_json.size(); ++i) {
+		const json& c = camera_json[i];
+		if (c.value("name", "") == horoot->name) {
+			Camera* new_camera = new Camera();
+
+			Vector3 eye(c["eye"][0].get<float>(), c["eye"][1].get<float>(), c["eye"][2].get<float>());
+			Vector3 center(c["center"][0].get<float>(), c["center"][1].get<float>(), c["center"][2].get<float>());
+			Vector3 up(c["up"][0].get<float>(), c["up"][1].get<float>(), c["up"][2].get<float>());
+
+			float fov = c.value("fov", 70.0f);
+			float near_plane = c.value("near", 0.1f);
+			float far_plane = c.value("far", 10000.0f);
+			float aspect = (float)Game::instance->window_width / (float)Game::instance->window_height;
+
+			new_camera->lookAt(eye, center, up);
+			new_camera->setPerspective(fov, aspect, near_plane, far_plane);
+
+			horoot->camera = new_camera;
+			std::cout << "Linked camera to HO: " << horoot->name << std::endl;
+			break;
+		}
+	}
+
+	// link children recursively
+	for (size_t i = 0; i < horoot->accessibleObjects.size(); ++i) {
+		linkCamerasToHackableObjects(horoot->accessibleObjects[i], camera_json);
+	}
+}
+
+
+std::string HackeableObject::getValueByName(const std::string& config_name, const std::string& default_val){
+	//iterate over all files belonging to this HO
+	for (Content* file : files) {
+		if (file && file->type == "configfile") {
+			ConfigContent* config_file = static_cast<ConfigContent*>(file);
+			for (const Configuration* config : config_file->configurations) {
+				if (config && config->name == config_name) {
+					std::string option = const_cast<Configuration*>(config)->getCurrentOption();
+					if (!option.empty()) return option;
+				}
+			}
+		}
+	}
+	return default_val;
+}
+
+
+void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float seconds_elapsed) {
+	if (!ho) return;
+
+	//fan update
+	for (size_t i = 0; i < ho->functions.size(); ++i) {
+		HOFunction* f = ho->functions[i];
+		ToggleFan* fanFunc = dynamic_cast<ToggleFan*>(f);
+		if (fanFunc && fanFunc->is_active && ho->object) {
+			std::string speed_str = ho->getValueByName("max_speed", "0.0");
+			float rotation_speed = std::stof(speed_str);
+			ho->object->model.rotate(rotation_speed * seconds_elapsed, Vector3(0.0f, 1.0f, 0.0f));
+		}
+	}
+
+	// update camera & movement only for the object currently using the camera
+	if (ho == Game::instance->activeCameraHO && ho->camera) {
+		if (ho->object) {
+			//robot movement and camera update
+			EntityMesh* robot_mesh = ho->object;
+
+			std::string speed_str = ho->getValueByName("max_speed", "0.0");
+			float move_speed = std::stof(speed_str) * seconds_elapsed;
+
+			float turn_speed = 2.0f * seconds_elapsed;
+
+			Vector3 robot_pos = robot_mesh->model.getTranslation();
+			Vector3 robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
+
+			if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) robot_mesh->model.rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+			if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) robot_mesh->model.rotate(turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+
+			float move_dir = 0.0f;
+			if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP))   move_dir -= 1.0f;
+			if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) move_dir += 1.0f;
+
+			if (move_dir != 0.0f) {
+				bool isBlocked = false;
+
+				Vector3 move_vec = robot_mesh->model.rotateVector(Vector3(move_dir, 0.0f, 0.0f));
+				Vector3 target_pos = robot_pos + (move_vec.normalize() * move_speed);
+
+				Vector3 col_point, col_normal;
+				Vector3 sphere_center = target_pos + Vector3(0.0f, 0.2f, 0.0f);
+				float roomba_radius = 1.f;
+
+				for (Entity* entity : World::instance->getAllEntities()) {
+					EntityMesh* mesh_entity = dynamic_cast<EntityMesh*>(entity);
+
+					if (!mesh_entity || mesh_entity == robot_mesh || !mesh_entity->mesh)
+						continue;
+
+					if (mesh_entity->name.find("floor") != std::string::npos)
+						continue;
+
+					if (mesh_entity->mesh->testSphereCollision(mesh_entity->model, sphere_center, roomba_radius, col_point, col_normal)) {
+						std::cout << "Collision detected with: " << mesh_entity->name << std::endl;
+						isBlocked = true;
+						break;
+					}
+				}
+
+				if (!isBlocked) {
+					robot_mesh->model.translate(move_dir * move_speed, 0.0f, 0.0f);
+				}
+			}
+
+			robot_pos = robot_mesh->model.getTranslation();
+			robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
+			Vector3 robot_up = robot_mesh->model.topVector();
+
+			Vector3 camera_eye = robot_pos + Vector3(0.0f, 1.5f, 0.0f);
+			Vector3 camera_center = camera_eye + robot_front;
+			ho->camera->lookAt(camera_eye, camera_center, robot_up);
+		}
+		else {
+			//security cam
+			float turn_speed = 1.0f * seconds_elapsed * ho->camera->fov / 60;
+			float zoom_speed = 30.0f * seconds_elapsed;
+			float max_angle = 45.0f * DEG2RAD;
+			static float yaw = 0.0f;
+			static float pitch = 0.0f;
+			yaw = std::clamp(yaw, -max_angle, max_angle);
+			pitch = std::clamp(pitch, -max_angle / 3, max_angle);
+			Matrix44 mYaw;
+			mYaw.setRotation(yaw, Vector3(0, 1, 0));
+			Matrix44 mPitch;
+			mPitch.setRotation(pitch, Vector3(-1, 0, 0));
+
+			Matrix44 mRotation = mPitch * mYaw;
+			Vector3 front = mRotation.frontVector().normalize();
+			ho->camera->lookAt(ho->camera->eye, ho->camera->eye + front, mRotation.topVector());
+
+			if (Input::isKeyPressed(SDL_SCANCODE_Q)) {
+				if (ho->camera->fov < 60)ho->camera->fov += zoom_speed;
+			}
+
+			if (Input::isKeyPressed(SDL_SCANCODE_E)) {
+				if (ho->camera->fov > 2)ho->camera->fov -= zoom_speed;
+			}
+			if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) {
+				yaw -= turn_speed;
+			}
+			if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) {
+				yaw += turn_speed;
+			}
+			if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP)) {
+				pitch -= turn_speed;
+			}
+			if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) {
+				pitch += turn_speed;
+			}
+		}
+	}
+
+	//update children recursively
+	for (size_t i = 0; i < ho->accessibleObjects.size(); ++i) {
+		HackeableObject::updateHackableObjectFunctions(ho->accessibleObjects[i], seconds_elapsed);
 	}
 }

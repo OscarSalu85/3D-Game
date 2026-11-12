@@ -56,6 +56,8 @@ public:
 	Camera* sec_camera; 
 	Camera* rob_camera; 
 
+	HackeableObject* activeCameraHO = nullptr;
+
 	bool mouse_locked; //tells if the mouse is locked (not seen)
 	std::string current_camera = "test_cam";
 

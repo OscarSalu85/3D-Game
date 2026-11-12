@@ -21,6 +21,8 @@ public:
 
 class ToggleFan : public HOFunction{
 public:
+    bool is_active = false;
+
     void execute(HackeableObject* owner);
 };
 
