@@ -537,13 +537,11 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 	if (ho->name == "vcr" && ho->object) {
 		std::string display = ho->getValueByName("display", "Default");
 
-		// Accedemos a la malla asociada al EntityMesh del VCR
 		Mesh* mesh = ho->object->mesh;
 
 		if (display == "Dog") {
 			ho->object->text = Game::instance->dog;
 			if (mesh) {
-				// Actualizamos la textura difusa en todos los materiales de la malla
 				for (auto& pair : mesh->materials) {
 					pair.second.Kd_texture = Game::instance->dog;
 				}
@@ -560,7 +558,6 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 		else {
 			ho->object->text = nullptr;
 			if (mesh) {
-				// Restauramos la textura original del archivo vcr.png
 				for (auto& pair : mesh->materials) {
 					pair.second.Kd_texture = Game::instance->vcr_def;
 				}
