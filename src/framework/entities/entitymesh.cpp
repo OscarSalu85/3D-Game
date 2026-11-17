@@ -45,7 +45,7 @@ void EntityMesh::render(Camera* camera)
 	Vector3 pos = model.getTranslation();
 	//std::cout << "Entity " << name << " position: " << pos.x << ", " << pos.y << ", " << pos.z << std::endl;
 
-	mesh->renderBounding(this->model,true);
+	//mesh->renderBounding(this->model,true);
 
 	// Disable shader
 	shader->disable();
