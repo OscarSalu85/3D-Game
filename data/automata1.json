@@ -1,0 +1,32 @@
+{
+  "initial_state": "IDLE",
+  "states": {
+    "IDLE": {
+      "transitions": {
+        "VCR_BUMP": "MOVE_VCR",
+        "FAN_OPENED": "USE_REMOTE"
+      }
+    },
+    "MOVE_VCR": {
+      "transitions": {
+        "FAN_OPENED": "USE_REMOTE",
+        "FAN_CLOSED": "IDLE"
+      }
+    },
+    "USE_REMOTE": {
+      "transitions": {
+        "FAN_CLOSED": "IDLE",
+        "FAN_OPENED": "GO_CHAIR"
+      }
+    },
+    "GO_CHAIR": {
+      "transitions": {
+        "VCR_BUMP": "KILL",
+        "FAN_CLOSED": "IDLE"
+      }
+    },
+    "KILL": {
+      "transitions": { }
+    }
+  }
+}
