@@ -13,6 +13,7 @@
 #include "graphics/mesh.h"
 #include "graphics/texture.h"
 #include "graphics/light.h"
+#include "framework/level.h"
 
 
 class Game
@@ -57,13 +58,12 @@ public:
 
 	//some vars
 	Camera* camera; //our global camera
-	Camera* sec_camera; 
-	Camera* rob_camera; 
+
+	Level* current_level = nullptr;
 
 	HackeableObject* activeCameraHO = nullptr;
 
 	bool mouse_locked; //tells if the mouse is locked (not seen)
-	std::string current_camera = "test_cam";
 
 	Game( int window_width, int window_height, SDL_Window* window );
 

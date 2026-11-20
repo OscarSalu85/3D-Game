@@ -45,45 +45,6 @@ json* loadHOJson(const std::string& filepath) {
 	std::cout << "Json file loaded successfully: " << filepath << std::endl;
 	return new json(root_json);
 }
-void constructCameraFromJson(const json& camera_json) {
-	for (const auto& c : camera_json) {
-		Camera* new_camera = new Camera();
-
-		Vector3 eye(
-			c["eye"][0].get<float>(),
-			c["eye"][1].get<float>(),
-			c["eye"][2].get<float>()
-		);
-
-		Vector3 center(
-			c["center"][0].get<float>(),
-			c["center"][1].get<float>(),
-			c["center"][2].get<float>()
-		);
-
-		Vector3 up(
-			c["up"][0].get<float>(),
-			c["up"][1].get<float>(),
-			c["up"][2].get<float>()
-		);
-		float fov = c.value("fov", 70.0f);
-		float near_plane = c.value("near", 0.1f);
-		float far_plane = c.value("far", 10000.0f);
-		float aspect = (float)Game::instance->window_width / (float)Game::instance->window_height;
-		new_camera->lookAt(eye, center, up);
-		new_camera->setPerspective(fov, aspect, near_plane, far_plane);
-		if (c.value("name", "") == "sec_cam") {
-			Game::instance->sec_camera = new_camera;
-		}
-		else if(c.value("name", "") == "vcr") {
-			Game::instance->rob_camera = new_camera;
-		}
-		else 
-			delete new_camera; 
-	}
-	return;
-}
-
 
 
 Game::Game(int window_width, int window_height, SDL_Window* window)
@@ -115,7 +76,6 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 
 	// Security Camera and Robot Camera
 	json* cam_json = loadHOJson("data/cameras.json");
-	constructCameraFromJson(*cam_json);
 
 	
 	//shader = Shader::Get("data/shaders/basic.vs", "data/shaders/cel shading.fs");
@@ -137,12 +97,14 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 
 	//Hackable Objects
 	json *ho_json = loadHOJson("data/hackeableObjects/ho.json");
-	rootHO = HackeableObject::constructHackeableObjects(*ho_json);
+	/*rootHO = HackeableObject::constructHackeableObjects(*ho_json);
 	currentHO = rootHO;
 
 	HackeableObject::linkHackableObjectsToMeshes(rootHO, World::instance->root);
-	HackeableObject::linkCamerasToHackableObjects(rootHO, *cam_json);
+	HackeableObject::linkCamerasToHackableObjects(rootHO, *cam_json);*/
 	
+	current_level = new Level(0, ho_json, cam_json);
+
 	// Hide the cursor
 	SDL_ShowCursor(!mouse_locked); //hide or show the mouse
 }
@@ -185,11 +147,11 @@ void Game::render(void)
 	float pos_x = 0.0f;
 	float pos_y = (float)window_height - height;
 	drawUIQuad(ui_background,ui_shader,quad_mesh,width,height,pos_x,pos_y, false);
-	if(!currentHO->enteringpassword)
+	if(!current_level->currentHO->enteringpassword)
 		drawUIQuad(ui_background_darker, ui_shader, quad_mesh, width, 40.0f, pos_x, pos_y, false);
 	//drawUIQuad(ui_button, ui_shader, quad_mesh, width/4, height/2, pos_x+20, pos_y+20, true);
 
-	currentHO->render(width,height,0,0,true);
+	current_level->render(Vector2(window_width, window_height));
 
 	// Swap between front buffer and back buffer
 	SDL_GL_SwapWindow(this->window);
@@ -202,12 +164,12 @@ void Game::update(double seconds_elapsed)
 	// Mouse input to rotate the cam
 	if (Input::isMousePressed(SDL_BUTTON_LEFT) || mouse_locked) //is left button pressed?
 	{
-		if (current_camera == "test_cam" && camera) {
+		/*if (camera) {
 			camera->rotate(Input::mouse_delta.x * 0.005f, Vector3(0.0f, -1.0f, 0.0f));
 			camera->rotate(Input::mouse_delta.y * 0.005f, camera->getLocalVector(Vector3(-1.0f, 0.0f, 0.0f)));
-		}
+		}*/
 	}
-	if (!currentHO->enteringpassword) {
+	if (!current_level->currentHO->enteringpassword) {
 		if (Input::isKeyPressed(SDL_SCANCODE_Y)) light->position.y += 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_I)) light->position.y -= 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_K)) light->position.x -= 0.1f * speed;
@@ -219,12 +181,7 @@ void Game::update(double seconds_elapsed)
 
 
 	//run update starting from rootHO
-	HackeableObject::updateHackableObjectFunctions(rootHO, (float)seconds_elapsed);
-
-
-	float width = (float)window_width;
-	float height = (float)window_height / 3.0f;
-	currentHO->update(width,height,0,0,true);
+	current_level->update(seconds_elapsed, Vector2(window_width, window_height));
 }	
 
 //Keyboard event handler (sync input)
@@ -236,12 +193,12 @@ void Game::onKeyDown( SDL_KeyboardEvent event )
 		case SDLK_F1: Shader::ReloadAll(); break; 
 	}
 
-	if (currentHO->enteringpassword) {
+	if (current_level->currentHO->enteringpassword) {
 		if (event.keysym.sym == SDLK_BACKSPACE) {
-			if(!currentHO->writtenpassword.empty()) currentHO->writtenpassword.pop_back();
+			if(!current_level->currentHO->writtenpassword.empty()) current_level->currentHO->writtenpassword.pop_back();
 		}
 		else {
-			if(currentHO->writtenpassword.length()<= 10) currentHO->writtenpassword += tolower(event.keysym.sym);
+			if(current_level->currentHO->writtenpassword.length()<= 10) current_level->currentHO->writtenpassword += tolower(event.keysym.sym);
 		}
 	}
 }

@@ -222,7 +222,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				if (isInsideBox(mp, i * TABMARGIN / 2 + TABMARGIN + MARGIN / 2, h * 2, TABMARGIN / 2, MARGIN)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Files pressed " << std::endl;
-						Game::instance->currentHO = this;
+						Game::instance->current_level->currentHO = this;
 						this->tab = "files";
 					}
 					this->ontopfiles = true;
@@ -235,7 +235,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				if (isInsideBox(mp, i * TABMARGIN / 2 + TABMARGIN + MARGIN / 2, h * 2, TABMARGIN / 2, MARGIN)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Functions pressed " << std::endl;
-						Game::instance->currentHO = this;
+						Game::instance->current_level->currentHO = this;
 						this->tab = "functions";
 					}
 					this->ontopfunctions = true;
@@ -282,15 +282,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << this->name << std::endl;
 							if (this->open) {
-								Game::instance->currentHO = this;
+								Game::instance->current_level->currentHO = this;
 								this->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
 								//Game::instance->currentHO = this;
 								//this->ontop = false;
-								Game::instance->currentHO->passwordHO = this;
-								Game::instance->currentHO->enteringpassword = true;
+								Game::instance->current_level->currentHO->passwordHO = this;
+								Game::instance->current_level->currentHO->enteringpassword = true;
 							}
 						}
 						this->ontop = true;
@@ -302,15 +302,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << this->name << std::endl;
 							if (this->open) {
-								Game::instance->currentHO = this;
+								Game::instance->current_level->currentHO = this;
 								this->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
 								//Game::instance->currentHO = this;
 								//this->ontop = false;
-								Game::instance->currentHO->passwordHO = this;
-								Game::instance->currentHO->enteringpassword = true;
+								Game::instance->current_level->currentHO->passwordHO = this;
+								Game::instance->current_level->currentHO->enteringpassword = true;
 
 							}
 
@@ -323,15 +323,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << parent->name << std::endl;
 							if (this->open) {
-								Game::instance->currentHO = parent;
+								Game::instance->current_level->currentHO = parent;
 								parent->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
 								//Game::instance->currentHO = parent;
 								//parent->ontop = false;
-								Game::instance->currentHO->passwordHO = this;
-								Game::instance->currentHO->enteringpassword = true;
+								Game::instance->current_level->currentHO->passwordHO = this;
+								Game::instance->current_level->currentHO->enteringpassword = true;
 							}
 
 						}
@@ -349,15 +349,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Object pressed: " << this->name << std::endl;
 						if (this->open) {
-							Game::instance->currentHO = this;
+							Game::instance->current_level->currentHO = this;
 							this->ontop = false;
 						}
 						else {
 							std::cout << "Object is closed " << std::endl;
 							//Game::instance->currentHO = this;
 							//this->ontop = false;
-							Game::instance->currentHO->passwordHO = this;
-							Game::instance->currentHO->enteringpassword = true;
+							Game::instance->current_level->currentHO->passwordHO = this;
+							Game::instance->current_level->currentHO->enteringpassword = true;
 						}
 
 					}
