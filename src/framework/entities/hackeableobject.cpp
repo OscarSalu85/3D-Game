@@ -536,47 +536,44 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 
 	if (ho->name == "vcr" && ho->object) {
 		std::string display = ho->getValueByName("display", "Default");
-
 		Mesh* mesh = ho->object->mesh;
 
-		if (display == "Dog") {
-			ho->object->text = Game::instance->dog;
-			if (mesh) {
-				for (auto& pair : mesh->materials) {
-					pair.second.Kd_texture = Game::instance->dog;
-				}
-			}
-		}
-		else if (display == "Cat") {
-			ho->object->text = Game::instance->cat;
-			if (mesh) {
-				for (auto& pair : mesh->materials) {
-					pair.second.Kd_texture = Game::instance->cat;
-				}
-			}
-		}
-		else {
-			ho->object->text = nullptr;
-			if (mesh) {
-				for (auto& pair : mesh->materials) {
-					pair.second.Kd_texture = Game::instance->vcr_def;
-				}
+		if (mesh) {
+			Texture* target_tex = Game::instance->vcr_def;
+			if (display == "Dog") target_tex = Game::instance->dog;
+			else if (display == "Cat") target_tex = Game::instance->cat;
+
+			for (auto& pair : mesh->materials) {
+				pair.second.Kd_texture = target_tex;
 			}
 		}
 
+		//u_color stays dedicated to the VCR screen light_color
 		std::string color = ho->getValueByName("light_color", "Default");
 		if (color == "Red") {
-			ho->object->color = Vector4(1, 0, 0, 1);
+			ho->object->color = Vector4(1.0f, 0.0f, 0.0f, 1.0f);
 		}
 		else if (color == "Blue") {
-			ho->object->color = Vector4(0, 0.8, 1, 1);
+			ho->object->color = Vector4(0.0f, 0.8f, 1.0f, 1.0f);
 		}
 		else {
-			ho->object->color = Vector4(1, 1, 1, 1);
+			ho->object->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
 		}
 	}
 
-	// update camera & movement only for the object currently using the camera
+	//u_Kd controls the hover highlight across the whole model for all objects
+	if (ho->object && ho->object->mesh) {
+		Vector3 highlight_kd = ho->ontop ? Vector3(1.8f, 1.8f, 0.2f) : Vector3(1.0f, 1.0f, 1.0f);
+		for (auto& pair : ho->object->mesh->materials) {
+			pair.second.Kd = highlight_kd;
+		}
+	}
+
+	if (ho->object) { ho->object->highlight = ho->ontop; }
+
+
+
+	//update camera & movement only for the object currently using the camera
 	if (ho == Game::instance->activeCameraHO && ho->camera) {
 		if (ho->object) {
 			//robot movement and camera update
@@ -675,6 +672,7 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 			}
 		}
 	}
+
 
 	//update children recursively
 	for (size_t i = 0; i < ho->accessibleObjects.size(); ++i) {

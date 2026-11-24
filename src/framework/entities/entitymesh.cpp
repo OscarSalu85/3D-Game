@@ -38,6 +38,7 @@ void EntityMesh::render(Camera* camera)
 	}
 	*/
 
+	shader->setUniform("u_Kd", Vector3(1.0f, 1.0f, 1.0f));
 
 	// Do the draw call
 	mesh->render(GL_TRIANGLES);
@@ -46,6 +47,9 @@ void EntityMesh::render(Camera* camera)
 	//std::cout << "Entity " << name << " position: " << pos.x << ", " << pos.y << ", " << pos.z << std::endl;
 
 	//mesh->renderBounding(this->model,true);
+	if (highlight) {
+		mesh->renderBounding(this->model, false);
+	}
 
 	// Disable shader
 	shader->disable();
