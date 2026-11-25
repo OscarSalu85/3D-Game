@@ -16,6 +16,8 @@ public:
 	Texture* text = nullptr;
 	Vector4 color = Vector4(1, 1, 1, 1);
 
+	bool highlight = false;
+
 
 	EntityMesh(Mesh *msh, Material *mat) : Entity()  {
 		mesh = msh;

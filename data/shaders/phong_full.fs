@@ -6,6 +6,7 @@ varying vec4 v_color;
 
 uniform sampler2D u_texture;
 uniform vec4 u_color;
+uniform vec3 u_Kd;
 uniform vec3 u_light_position;
 uniform vec3 u_light_color;
 uniform float u_light_intensity;
@@ -38,9 +39,16 @@ void main()
     vec3 total_lighting = vec3(ambient) + ((diffuse + specular) * attenuation);
 
     vec4 tex_color = texture2D(u_texture, v_uv);
-    float dotprod = dot(normalize(tex_color),normalize(vec4(1,1,1,1)));
+    float dotprod = dot(normalize(tex_color), normalize(vec4(1,1,1,1)));
     if(dotprod >= 0.95 && dotprod < 1.1){
         tex_color = tex_color * u_color;
     }
-    gl_FragColor = vec4(tex_color.rgb * total_lighting, tex_color.a);
+
+    vec3 final_color = tex_color.rgb * total_lighting;
+
+    // apply hover highlight across the entire model (including black/dark areas)
+    vec3 highlight_tint = max(u_Kd - vec3(1.0), vec3(0.0));
+    final_color = final_color * max(u_Kd, vec3(1.0)) + highlight_tint * 0.4;
+
+    gl_FragColor = vec4(final_color, tex_color.a);
 }
