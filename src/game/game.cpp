@@ -12,17 +12,14 @@
 #include "framework/entities/entitymesh.h"
 #include "framework/scene_parser.h"
 
-
 using json = nlohmann::json;
 #include <fstream>
 #include <iostream>
-
 #include <cmath>
 
 //some globals
 Mesh* mesh = NULL;
 Texture* icon = NULL;
-//Shader* shader = NULL;
 float angle_h = 0;
 float angle_v = 0;
 float mouse_speed = 100.0f;
@@ -39,13 +36,12 @@ json* loadHOJson(const std::string& filepath) {
 	try {
 		file >> root_json;
 	}
-	catch (const json::parse_error& e) {
+	catch (const json::parse_error&) {
 		return nullptr;
 	}
 	std::cout << "Json file loaded successfully: " << filepath << std::endl;
 	return new json(root_json);
 }
-
 
 Game::Game(int window_width, int window_height, SDL_Window* window)
 {
@@ -68,8 +64,8 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	light->radius = 50.0f;
 
 	// OpenGL flags
-	glEnable( GL_CULL_FACE ); //render both sides of every triangle
-	glEnable( GL_DEPTH_TEST ); //check the occlusions using the Z buffer
+	glEnable(GL_CULL_FACE); //render both sides of every triangle
+	glEnable(GL_DEPTH_TEST); //check the occlusions using the Z buffer
 
 	// Default Camera (Only for testing)
 	camera = nullptr;
@@ -77,35 +73,33 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	// Security Camera and Robot Camera
 	json* cam_json = loadHOJson("data/cameras.json");
 
-	
-	//shader = Shader::Get("data/shaders/basic.vs", "data/shaders/cel shading.fs");
 	shader = Shader::Get("data/shaders/basic.vs", "data/shaders/phong_full.fs");
-	//shader = Shader::Get("data/shaders/basic.vs", "data/shaders/phong.fs");
 
 	ui_shader = Shader::Get("data/shaders/ui.vs", "data/shaders/ui.fs");
 	quad_mesh = Mesh::Get("data/meshes/quad.obj");
 	ui_background = Texture::Get("data/textures/ui_bg.png");
 	ui_background_darker = Texture::Get("data/textures/ui_bg_darker.png");
-	//ui_button = Texture::Get("data/textures/button.png");
 	icon = Texture::Get("data/textures/light.png");
 
 	dog = Texture::Get("data/textures/dog.png");
 	cat = Texture::Get("data/textures/cat.png");
 	vcr_def = Texture::Get("data/textures/vcr.png");
+
 	SceneParser* parser = new SceneParser();
 	parser->parse("data/myscene.scene", World::instance->root);
 
-	//Hackable Objects
-	json *ho_json = loadHOJson("data/hackeableObjects/ho.json");
-	/*rootHO = HackeableObject::constructHackeableObjects(*ho_json);
-	currentHO = rootHO;
-
-	HackeableObject::linkHackableObjectsToMeshes(rootHO, World::instance->root);
-	HackeableObject::linkCamerasToHackableObjects(rootHO, *cam_json);*/
+	// Hackable Objects
+	json* ho_json = loadHOJson("data/hackeableObjects/ho.json");
 
 	menu = new UI("data/UI/main_menu.json");
-	
-	current_level = new Level(0, ho_json, cam_json);
+
+	Level* main_menu = new Menu_Level(0, menu);
+	Level* game_menu = new Game_Level(1, ho_json, cam_json);
+
+	levels.push_back(main_menu);
+	levels.push_back(game_menu);
+
+	current_level = main_menu;
 
 	// Hide the cursor
 	SDL_ShowCursor(!mouse_locked); //hide or show the mouse
@@ -123,7 +117,7 @@ void Game::render(void)
 	int ui_height = window_height / 3;
 	int scene_height = window_height - ui_height;
 	glViewport(0, ui_height, window_width, scene_height);
-	//camera = nullptr;
+
 	if (camera) {
 		camera->aspect = (float)window_width / (float)scene_height;
 		camera->updateProjectionMatrix();
@@ -133,29 +127,17 @@ void Game::render(void)
 		}
 
 		renderLightIcon(icon, ui_shader, quad_mesh);
-
-		// Draw the floor grid
-		//drawGrid();
 	}
+
 	glViewport(0, 0, window_width, window_height);
+
 	// Render the FPS, Draw Calls, etc
 	drawText(2, 2, getGPUStats(), Vector3(1, 1, 1), 2);
-	//std::string angle = "angle" + std::to_string(angle_h) + "," + std::to_string(angle_v);
-	//drawText(2, 30, angle, Vector3(1, 1, 1), 2);
 
-	// Render UI
-	float width = (float)window_width;
-	float height = (float)window_height / 3.0f;
-	float pos_x = 0.0f;
-	float pos_y = (float)window_height - height;
-	drawUIQuad(ui_background,ui_shader,quad_mesh,width,height,pos_x,pos_y, false);
-	if(!current_level->currentHO->enteringpassword)
-		drawUIQuad(ui_background_darker, ui_shader, quad_mesh, width, 40.0f, pos_x, pos_y, false);
-	//drawUIQuad(ui_button, ui_shader, quad_mesh, width/4, height/2, pos_x+20, pos_y+20, true);
-
-	current_level->render(Vector2(window_width, window_height));
-
-	menu->render();
+	// Render current level (Menu or Game UI)
+	if (current_level) {
+		current_level->render(Vector2((float)window_width, (float)window_height));
+	}
 
 	// Swap between front buffer and back buffer
 	SDL_GL_SwapWindow(this->window);
@@ -163,58 +145,51 @@ void Game::render(void)
 
 void Game::update(double seconds_elapsed)
 {
-	float speed = seconds_elapsed * mouse_speed; //the speed is defined by the seconds_elapsed so it goes constant
+	float speed = (float)seconds_elapsed * mouse_speed;
 
-	// Mouse input to rotate the cam
-	if (Input::isMousePressed(SDL_BUTTON_LEFT) || mouse_locked) //is left button pressed?
-	{
-		/*if (camera) {
-			camera->rotate(Input::mouse_delta.x * 0.005f, Vector3(0.0f, -1.0f, 0.0f));
-			camera->rotate(Input::mouse_delta.y * 0.005f, camera->getLocalVector(Vector3(-1.0f, 0.0f, 0.0f)));
-		}*/
-	}
-	if (!current_level->currentHO->enteringpassword) {
+	HackeableObject* curHO = current_level ? current_level->getCurrentHO() : nullptr;
+
+	if (!curHO || !curHO->enteringpassword) {
 		if (Input::isKeyPressed(SDL_SCANCODE_Y)) light->position.y += 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_I)) light->position.y -= 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_K)) light->position.x -= 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_H)) light->position.x += 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_U)) light->position.z += 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_J)) light->position.z -= 0.1f * speed;
-
 	}
 
-
-	//run update starting from rootHO
-	current_level->update(seconds_elapsed, Vector2(window_width, window_height));
-
-	menu->update();
-}	
+	if (current_level) {
+		current_level->update(seconds_elapsed, Vector2((float)window_width, (float)window_height));
+	}
+}
 
 //Keyboard event handler (sync input)
-void Game::onKeyDown( SDL_KeyboardEvent event )
+void Game::onKeyDown(SDL_KeyboardEvent event)
 {
-	switch(event.keysym.sym)
+	switch (event.keysym.sym)
 	{
-		case SDLK_ESCAPE: must_exit = true; break; //ESC key, kill the app
-		case SDLK_F1: Shader::ReloadAll(); break; 
+	case SDLK_ESCAPE: must_exit = true; break; //ESC key, kill the app
+	case SDLK_F1: Shader::ReloadAll(); break;
 	}
 
-	if (current_level->currentHO->enteringpassword) {
+	HackeableObject* curHO = current_level ? current_level->getCurrentHO() : nullptr;
+	if (curHO && curHO->enteringpassword) {
 		if (event.keysym.sym == SDLK_BACKSPACE) {
-			if(!current_level->currentHO->writtenpassword.empty()) current_level->currentHO->writtenpassword.pop_back();
+			if (!curHO->writtenpassword.empty()) curHO->writtenpassword.pop_back();
 		}
 		else {
-			if(current_level->currentHO->writtenpassword.length()<= 10) current_level->currentHO->writtenpassword += tolower(event.keysym.sym);
+			if (curHO->writtenpassword.length() <= 10) {
+				curHO->writtenpassword += (char)tolower(event.keysym.sym);
+			}
 		}
 	}
 }
 
 void Game::onKeyUp(SDL_KeyboardEvent event)
 {
-
 }
 
-void Game::onMouseButtonDown( SDL_MouseButtonEvent event )
+void Game::onMouseButtonDown(SDL_MouseButtonEvent event)
 {
 	if (event.button == SDL_BUTTON_MIDDLE) //middle mouse
 	{
@@ -226,7 +201,6 @@ void Game::onMouseButtonDown( SDL_MouseButtonEvent event )
 
 void Game::onMouseButtonUp(SDL_MouseButtonEvent event)
 {
-
 }
 
 void Game::onMouseWheel(SDL_MouseWheelEvent event)
@@ -236,20 +210,18 @@ void Game::onMouseWheel(SDL_MouseWheelEvent event)
 
 void Game::onGamepadButtonDown(SDL_JoyButtonEvent event)
 {
-
 }
 
 void Game::onGamepadButtonUp(SDL_JoyButtonEvent event)
 {
-
 }
 
 void Game::onResize(int width, int height)
 {
-    std::cout << "window resized: " << width << "," << height << std::endl;
-	glViewport( 0,0, width, height );
+	std::cout << "window resized: " << width << "," << height << std::endl;
+	glViewport(0, 0, width, height);
 	if (camera) {
-		camera->aspect =  width / (float)height;
+		camera->aspect = width / (float)height;
 	}
 	window_width = width;
 	window_height = height;
@@ -258,13 +230,11 @@ void Game::onResize(int width, int height)
 void Game::setMouseLocked(bool must_lock)
 {
 	SDL_ShowCursor(!must_lock);
-
 	SDL_SetRelativeMouseMode((SDL_bool)must_lock);
-
 	mouse_locked = must_lock;
 }
 
-void Game::drawUIQuad(Texture* tex, Shader *ui_shader, Mesh *quad_mesh, float w, float h, float x, float y, bool button)
+void Game::drawUIQuad(Texture* tex, Shader* ui_shader, Mesh* quad_mesh, float w, float h, float x, float y, bool button)
 {
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
@@ -284,7 +254,7 @@ void Game::drawUIQuad(Texture* tex, Shader *ui_shader, Mesh *quad_mesh, float w,
 	model.scale(w, h, 1.0f);
 
 	ui_shader->setUniform("u_model", model);
-	if(!on_top or !button)ui_shader->setUniform("u_color", Vector4(1.f, 1.f, 1.f, 1.f));
+	if (!on_top or !button) ui_shader->setUniform("u_color", Vector4(1.f, 1.f, 1.f, 1.f));
 	else ui_shader->setUniform("u_color", Vector4(0.3f, 0.3f, 0.3f, 1.f));
 
 	if (tex) {

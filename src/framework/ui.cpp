@@ -41,8 +41,8 @@ UI::UI(std::string json_file) {
 			el->name = element.value("name", "");
 
 			el->size_font = element.value("size_font", 1);
-			el->center_x_offset = element.value("center_x_offset_%", 0);
-			el->center_y_offset = element.value("center_y_offset_%", 0);
+			el->center_x_offset = element.value("center_x_offset_%", 0.0f);
+			el->center_y_offset = element.value("center_y_offset_%", 0.0f);
 
 			if (element.contains("color") && element["color"].is_array()) {
 				el->Color.x = element["color"][0];

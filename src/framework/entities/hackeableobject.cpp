@@ -4,7 +4,6 @@
 #include "game/game.h"
 #include "framework/entities/world.h"
 
-
 #define TABMARGIN 200.f
 #define MARGIN 30.f
 #define NOTONTOPTAB Vector3(1, 1, 1)
@@ -29,7 +28,7 @@ Vector3 whichColor(bool ontop, Vector3 ontopcolor, Vector3 notontopcolor) {
 
 void HackeableObject::render(float w, float h, float x, float y, bool root) {
 	if (root) {
-		if(enteringpassword) {
+		if (enteringpassword) {
 			drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2, passwordHO->name, CLOSED, 2);
 			drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2 + 30, "Enter Password: ", CLOSED, 2);
 			drawText(x + MARGIN * 8, y + h * 2 + MARGIN * 3 / 2 + 30, writtenpassword + "_", NOTONTOPTAB, 2);
@@ -76,6 +75,7 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 					i += 30;
 				}
 			}
+
 			// TextFiles
 			if (tab == "textfile") {
 				tabcolor = NOTONTOPTAB;
@@ -89,7 +89,7 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 
 				ConfigContent* configfile = (ConfigContent*)this->currentContent;
 				for (const auto& config : configfile->configurations) {
-					frontcolor = whichColor(config->ontopfront,ONTOPTAB, NOTONTOPTAB);
+					frontcolor = whichColor(config->ontopfront, ONTOPTAB, NOTONTOPTAB);
 					backcolor = whichColor(config->ontopback, ONTOPTAB, NOTONTOPTAB);
 
 					drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2 + i, config->name, tabcolor, 2);
@@ -119,12 +119,13 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 					else {
 						parentColor = whichColor(parent->ontop, ONTOPCLOSED, CLOSED) * 0.7f;
 					}
-					drawText(x + MARGIN * 3 / 2 + TABMARGIN* 2/3, y + h * 2 + MARGIN * 3 / 2, this->name, color, 2);
+					drawText(x + MARGIN * 3 / 2 + TABMARGIN * 2 / 3, y + h * 2 + MARGIN * 3 / 2, this->name, color, 2);
 					drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2, parent->name + " << ", parentColor, 2);
 				}
 			}
 		}
 	}
+
 	if (!enteringpassword) {
 		// Recursive rendering of accessible objects 
 		if (tab == "accobjs") {
@@ -140,7 +141,6 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 				drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2, this->name, color, 2);
 			}
 			if (this->accessibleObjects.size() != 0 && this->open) {
-				// (this->accessibleObjects.size() != 0) {
 				int i = 0;
 				for (const auto& child : this->accessibleObjects) {
 					i += 30;
@@ -153,6 +153,9 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 
 void HackeableObject::update(float w, float h, float x, float y, bool root) {
 	Vector2 mp = Input::mouse_position;
+	Level* curLevel = Game::instance->current_level;
+	HackeableObject* curHO = curLevel ? curLevel->getCurrentHO() : nullptr;
+
 	if (root) {
 		if (enteringpassword) {
 			if (isInsideBox(mp, x + MARGIN * 16, y + h * 2 + MARGIN * 3 / 2 + 30, TABMARGIN, MARGIN)) {
@@ -173,11 +176,10 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				}
 				enterontop = true;
 			}
-			else{
+			else {
 				enterontop = false;
 			}
 		}
-
 		else {
 			if (tab == "configfile") {
 				int i = 0;
@@ -185,10 +187,10 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				for (const auto& config : configfile->configurations) {
 					if (isInsideBox(mp, x + MARGIN * 8, y + h * 2 + MARGIN * 3 / 2 + i, MARGIN, MARGIN)) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
-							std::cout << "Back Pressed: "<< config->name << std::endl;
+							std::cout << "Back Pressed: " << config->name << std::endl;
 							int temp = config->currentidx - 1;
 							if (temp < 0) {
-								temp = config->options.size() - 1;
+								temp = (int)config->options.size() - 1;
 							}
 							config->currentidx = temp;
 						}
@@ -207,6 +209,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					i += 30;
 				}
 			}
+
 			int i = 1;
 			if (isInsideBox(mp, -MARGIN / 2, h * 2, TABMARGIN, MARGIN)) {
 				if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
@@ -222,7 +225,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				if (isInsideBox(mp, i * TABMARGIN / 2 + TABMARGIN + MARGIN / 2, h * 2, TABMARGIN / 2, MARGIN)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Files pressed " << std::endl;
-						Game::instance->current_level->currentHO = this;
+						if (curLevel) curLevel->setCurrentHO(this);
 						this->tab = "files";
 					}
 					this->ontopfiles = true;
@@ -235,7 +238,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				if (isInsideBox(mp, i * TABMARGIN / 2 + TABMARGIN + MARGIN / 2, h * 2, TABMARGIN / 2, MARGIN)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Functions pressed " << std::endl;
-						Game::instance->current_level->currentHO = this;
+						if (curLevel) curLevel->setCurrentHO(this);
 						this->tab = "functions";
 					}
 					this->ontopfunctions = true;
@@ -261,7 +264,6 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					i += 30;
 				}
 			}
-
 			else if (tab == "functions") {
 				int i = 0;
 				for (const auto& f : this->functions) {
@@ -282,15 +284,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << this->name << std::endl;
 							if (this->open) {
-								Game::instance->current_level->currentHO = this;
+								if (curLevel) curLevel->setCurrentHO(this);
 								this->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
-								//Game::instance->currentHO = this;
-								//this->ontop = false;
-								Game::instance->current_level->currentHO->passwordHO = this;
-								Game::instance->current_level->currentHO->enteringpassword = true;
+								if (curHO) {
+									curHO->passwordHO = this;
+									curHO->enteringpassword = true;
+								}
 							}
 						}
 						this->ontop = true;
@@ -302,18 +304,16 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << this->name << std::endl;
 							if (this->open) {
-								Game::instance->current_level->currentHO = this;
+								if (curLevel) curLevel->setCurrentHO(this);
 								this->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
-								//Game::instance->currentHO = this;
-								//this->ontop = false;
-								Game::instance->current_level->currentHO->passwordHO = this;
-								Game::instance->current_level->currentHO->enteringpassword = true;
-
+								if (curHO) {
+									curHO->passwordHO = this;
+									curHO->enteringpassword = true;
+								}
 							}
-
 						}
 						this->ontop = true;
 					}
@@ -323,17 +323,16 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << parent->name << std::endl;
 							if (this->open) {
-								Game::instance->current_level->currentHO = parent;
+								if (curLevel) curLevel->setCurrentHO(parent);
 								parent->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
-								//Game::instance->currentHO = parent;
-								//parent->ontop = false;
-								Game::instance->current_level->currentHO->passwordHO = this;
-								Game::instance->current_level->currentHO->enteringpassword = true;
+								if (curHO) {
+									curHO->passwordHO = this;
+									curHO->enteringpassword = true;
+								}
 							}
-
 						}
 						parent->ontop = true;
 					}
@@ -342,6 +341,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 			}
 		}
 	}
+
 	if (!enteringpassword) {
 		if (tab == "accobjs") {
 			if (!root) {
@@ -349,24 +349,22 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Object pressed: " << this->name << std::endl;
 						if (this->open) {
-							Game::instance->current_level->currentHO = this;
+							if (curLevel) curLevel->setCurrentHO(this);
 							this->ontop = false;
 						}
 						else {
 							std::cout << "Object is closed " << std::endl;
-							//Game::instance->currentHO = this;
-							//this->ontop = false;
-							Game::instance->current_level->currentHO->passwordHO = this;
-							Game::instance->current_level->currentHO->enteringpassword = true;
+							if (curHO) {
+								curHO->passwordHO = this;
+								curHO->enteringpassword = true;
+							}
 						}
-
 					}
 					this->ontop = true;
 				}
 				else this->ontop = false;
 			}
 			if (this->accessibleObjects.size() != 0 && this->open) {
-				//if (this->accessibleObjects.size() != 0){
 				int i = 0;
 				for (const auto& child : this->accessibleObjects) {
 					i += 30;
@@ -376,7 +374,6 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 		}
 	}
 }
-
 
 HackeableObject* HackeableObject::constructHackeableObjects(const json& jsonfile) {
 	HackeableObject* current = new HackeableObject();
@@ -450,7 +447,6 @@ HackeableObject* HackeableObject::constructHackeableObjects(const json& jsonfile
 void HackeableObject::linkHackableObjectsToMeshes(HackeableObject* horoot, Entity* eroot) {
 	if (!horoot || !eroot) return;
 
-
 	//iterate through all entities
 	for (Entity* child : eroot->children) {
 		EntityMesh* mesh_child = dynamic_cast<EntityMesh*>(child);
@@ -467,7 +463,6 @@ void HackeableObject::linkHackableObjectsToMeshes(HackeableObject* horoot, Entit
 		linkHackableObjectsToMeshes(child_ho, eroot);
 	}
 }
-
 
 void HackeableObject::linkCamerasToHackableObjects(HackeableObject* horoot, const json& camera_json) {
 	if (!horoot) return;
@@ -502,8 +497,7 @@ void HackeableObject::linkCamerasToHackableObjects(HackeableObject* horoot, cons
 	}
 }
 
-
-std::string HackeableObject::getValueByName(const std::string& config_name, const std::string& default_val){
+std::string HackeableObject::getValueByName(const std::string& config_name, const std::string& default_val) {
 	//iterate over all files belonging to this HO
 	for (Content* file : files) {
 		if (file && file->type == "configfile") {
@@ -518,7 +512,6 @@ std::string HackeableObject::getValueByName(const std::string& config_name, cons
 	}
 	return default_val;
 }
-
 
 void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float seconds_elapsed) {
 	if (!ho) return;
@@ -570,8 +563,6 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 	}
 
 	if (ho->object) { ho->object->highlight = ho->ontop; }
-
-
 
 	//update camera & movement only for the object currently using the camera
 	if (ho == Game::instance->activeCameraHO && ho->camera) {
@@ -629,7 +620,7 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 			robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
 			Vector3 robot_up = robot_mesh->model.topVector();
 
-			Vector3 camera_eye = robot_pos + Vector3(0, 1.2f, 0) - robot_front.normalize()*1.4f;
+			Vector3 camera_eye = robot_pos + Vector3(0, 1.2f, 0) - robot_front.normalize() * 1.4f;
 			Vector3 camera_center = camera_eye + robot_front - Vector3(0, 0.3f, 0);
 			ho->camera->lookAt(camera_eye, camera_center, robot_up);
 		}
@@ -652,11 +643,11 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 			ho->camera->lookAt(ho->camera->eye, ho->camera->eye + front, mRotation.topVector());
 
 			if (Input::isKeyPressed(SDL_SCANCODE_Q)) {
-				if (ho->camera->fov < 60)ho->camera->fov += zoom_speed;
+				if (ho->camera->fov < 60) ho->camera->fov += zoom_speed;
 			}
 
 			if (Input::isKeyPressed(SDL_SCANCODE_E)) {
-				if (ho->camera->fov > 2)ho->camera->fov -= zoom_speed;
+				if (ho->camera->fov > 2) ho->camera->fov -= zoom_speed;
 			}
 			if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) {
 				yaw -= turn_speed;
@@ -672,7 +663,6 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 			}
 		}
 	}
-
 
 	//update children recursively
 	for (size_t i = 0; i < ho->accessibleObjects.size(); ++i) {
