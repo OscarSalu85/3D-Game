@@ -76,7 +76,7 @@ void UI_Title::render(float dx, float dy) {
 	float center_y = height * this->center_y_offset / 100 + dy;
 
 
-	drawText(center_x, center_y+30, this->name, this->Color, this->size_font);
+	drawText(center_x - (this->name.size()*this->size_font)*5/2, center_y, this->name, this->Color, this->size_font);
 };
 void UI_Title::update(float dx, float dy) {
 

@@ -5,7 +5,7 @@
             "type":"title",
             "size_font":3,
             "center_x_offset_%":50,
-            "center_y_offeset_%":50,
+            "center_y_offset_%":50,
             "text":"REAPERNET",
             "color":[1.0,1.0,1.0]
 
@@ -13,9 +13,9 @@
         {
             "name":"Start Button",
             "type":"button",
-            "size_font":1,
+            "size_font":2,
             "center_x_offset_%":50,
-            "center_y_offeset_%":70,
+            "center_y_offset_%":70,
 	        "x_size":50,
             "y_size":20,
             "text":"Start",
