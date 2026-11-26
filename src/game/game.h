@@ -14,6 +14,7 @@
 #include "graphics/texture.h"
 #include "graphics/light.h"
 #include "framework/level.h"
+#include "framework/ui.h"
 
 
 class Game
@@ -53,12 +54,15 @@ public:
 
 	Light* light = nullptr;
 
+	UI* menu = nullptr;
+
 	HackeableObject* currentHO = nullptr;
 	HackeableObject* rootHO = nullptr;
 
 	//some vars
 	Camera* camera; //our global camera
 
+	std::vector<Level*> levels;
 	Level* current_level = nullptr;
 
 	HackeableObject* activeCameraHO = nullptr;

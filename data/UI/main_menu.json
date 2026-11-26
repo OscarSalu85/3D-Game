@@ -1,0 +1,28 @@
+{
+    "ui_elements":[
+        {
+            "name":"Main Title",
+            "type":"title",
+            "size_font":3,
+            "center_x_offset_%":50,
+            "center_y_offeset_%":50,
+            "text":"REAPERNET",
+            "color":[1.0,1.0,1.0]
+
+        },
+        {
+            "name":"Start Button",
+            "type":"button",
+            "size_font":1,
+            "center_x_offset_%":50,
+            "center_y_offeset_%":70,
+	        "x_size":50,
+            "y_size":20,
+            "text":"Start",
+            "color":[1.0,1.0,1.0],
+            "on_top_color":[0.8,0.8,0.8],
+            "function":"load_level",
+            "level_id":1
+        }
+    ]
+}

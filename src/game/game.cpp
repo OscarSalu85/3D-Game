@@ -102,6 +102,8 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 
 	HackeableObject::linkHackableObjectsToMeshes(rootHO, World::instance->root);
 	HackeableObject::linkCamerasToHackableObjects(rootHO, *cam_json);*/
+
+	menu = new UI("data/UI/main_menu.json");
 	
 	current_level = new Level(0, ho_json, cam_json);
 
@@ -153,6 +155,8 @@ void Game::render(void)
 
 	current_level->render(Vector2(window_width, window_height));
 
+	menu->render();
+
 	// Swap between front buffer and back buffer
 	SDL_GL_SwapWindow(this->window);
 }
@@ -182,6 +186,8 @@ void Game::update(double seconds_elapsed)
 
 	//run update starting from rootHO
 	current_level->update(seconds_elapsed, Vector2(window_width, window_height));
+
+	menu->update();
 }	
 
 //Keyboard event handler (sync input)
