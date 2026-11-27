@@ -21,6 +21,14 @@ public:
 	//maps: state_name -> (signal_name -> next_state_name)
 	std::map<std::string, std::map<std::string, std::string>> transitions;
 
+	std::map<std::string, std::vector<Vector3>> state_paths;
+	std::map<std::string, float> state_speeds;
+
+	//movement
+	Vector3 current_pos = Vector3(-12.0f, -3.6f, 0.0f);
+	float current_yaw = 180.0f * DEG2RAD;
+	size_t current_waypoint = 0;
+
 	bool loadFromFile(const std::string& state_machine);
 	bool sendSignal(const std::string& signal);
 
