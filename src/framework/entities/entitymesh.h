@@ -18,6 +18,8 @@ public:
 
 	bool highlight = false;
 
+	Skeleton* skeleton = nullptr;
+
 
 	EntityMesh(Mesh *msh, Material *mat) : Entity()  {
 		mesh = msh;

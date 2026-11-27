@@ -1,5 +1,6 @@
 #include "target.h"
 #include <fstream>
+#include "framework/entities/world.h"
 
 //load automata from json file
 bool Target::loadFromFile(const std::string& state_machine) {
@@ -32,9 +33,11 @@ bool Target::loadFromFile(const std::string& state_machine) {
 	target_obj = new EntityMesh(mesh, mat);
 
 	target_obj->model.setIdentity();
-	target_obj->model.scale(0.1f, 0.1f, 0.1f);
+	target_obj->model.scale(0.06f, 0.06f, 0.06f);
+	target_obj->model.translate(-200.f, -60.f, 0.f);
+	target_obj->model.rotate(180.0f * DEG2RAD, Vector3(0, 1, 0));
 
-	// Fallback if JSON has no "animation" field per state yet
+	//if JSON has no "animation" field per state yet
 	if (state_animations.empty()) {
 		state_animations[current_state] = "data/Testing Animations/target_walking.skanim";
 	}
@@ -42,7 +45,9 @@ bool Target::loadFromFile(const std::string& state_machine) {
 	if (state_animations.count(current_state)) {
 		animator.playAnimation(state_animations[current_state].c_str());
 	}
+	target_obj->skeleton = &animator.getCurrentSkeleton();
 
+	World::instance->root->addChild(target_obj);
 	
 
 
@@ -67,6 +72,7 @@ bool Target::sendSignal(const std::string& signal) {
 void Target::update(float delta_time) {
 	animator.update(delta_time);
 	if (target_obj) {
+		target_obj->skeleton = &animator.getCurrentSkeleton();
 		target_obj->update(delta_time);
 	}
 }

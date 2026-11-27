@@ -25,10 +25,6 @@ void Game_Level::render(Vector2 window_size) {
 	float pos_x = 0.0f;
 	float pos_y = (float)window_size.y - height;
 
-	if (target && Game::instance->activeCameraHO && Game::instance->activeCameraHO->camera) {
-		target->render(Game::instance->activeCameraHO->camera);
-	}
-
 	Game* g = Game::instance;
 	g->drawUIQuad(g->ui_background, g->ui_shader, g->quad_mesh, width, height, pos_x, pos_y, false);
 	if (!currentHO->enteringpassword) {
@@ -36,14 +32,14 @@ void Game_Level::render(Vector2 window_size) {
 	}
 
 	currentHO->render(width, height, 0, 0, true);
-
-
-	
-
 }
 
 void Game_Level::update(double seconds_elapsed, Vector2 window_size) {
 	if (!rootHO || !currentHO) return;
+
+	if (target) {
+		target->update((float)seconds_elapsed);
+	}
 
 	HackeableObject::updateHackableObjectFunctions(rootHO, (float)seconds_elapsed);
 
