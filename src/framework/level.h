@@ -8,6 +8,7 @@
 #include "framework/ui.h"
 #include "framework/entities/hackeableobject.h"
 #include "framework/extra/json.h"
+#include "framework/entities/target.h"
 
 using json = nlohmann::json;
 
@@ -31,6 +32,8 @@ public:
 	HackeableObject* currentHO = nullptr;
 	HackeableObject* rootHO = nullptr;
 	HackeableObject* activeCameraHO = nullptr;
+
+	Target* target = nullptr;
 
 	Game_Level(int id_new) : Level(id_new) {}
 	Game_Level(int id_new, json* ho_json, json* cam_json);

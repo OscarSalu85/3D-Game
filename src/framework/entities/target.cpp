@@ -2,8 +2,8 @@
 #include <fstream>
 
 //load automata from json file
-bool Target::loadFromFile(const std::string& filepath) {
-	std::ifstream file(filepath);
+bool Target::loadFromFile(const std::string& state_machine) {
+	std::ifstream file(state_machine);
 	if (!file.is_open()) return false;
 
 	json data;
@@ -21,6 +21,31 @@ bool Target::loadFromFile(const std::string& filepath) {
 			}
 		}
 	}
+
+	Material* mat;
+	mat = new Material();
+	mat->shader = Shader::Get("data/shaders/skinning.vs", "data/shaders/texture.fs");
+	mat->color = Vector4(1.f);
+	mat->diffuse = Texture::Get("data/Testing Animations/target.png");
+
+	Mesh* mesh = Mesh::Get("data/Testing Animations/target.mesh"); 
+	target_obj = new EntityMesh(mesh, mat);
+
+	target_obj->model.setIdentity();
+	target_obj->model.scale(0.1f, 0.1f, 0.1f);
+
+	// Fallback if JSON has no "animation" field per state yet
+	if (state_animations.empty()) {
+		state_animations[current_state] = "data/Testing Animations/target_walking.skanim";
+	}
+
+	if (state_animations.count(current_state)) {
+		animator.playAnimation(state_animations[current_state].c_str());
+	}
+
+	
+
+
 	return true;
 }
 
@@ -35,4 +60,43 @@ bool Target::sendSignal(const std::string& signal) {
 		}
 	}
 	return false;
+}
+
+
+
+void Target::update(float delta_time) {
+	animator.update(delta_time);
+	if (target_obj) {
+		target_obj->update(delta_time);
+	}
+}
+
+void Target::render(Camera* camera) {
+	if (!target_obj || !target_obj->mesh || !target_obj->material || !target_obj->material->shader)
+		return;
+	if (current_state.empty())
+		return;
+
+	camera->enable();
+
+	glDisable(GL_BLEND);
+	glEnable(GL_DEPTH_TEST);
+	glDisable(GL_CULL_FACE);
+
+	Shader* shader = target_obj->material->shader;
+	shader->enable();
+
+	shader->setUniform("u_color", target_obj->material->color);
+	shader->setUniform("u_model", target_obj->model);
+	shader->setUniform("u_camera_pos", camera->eye);
+	shader->setUniform("u_viewprojection", camera->viewprojection_matrix);
+
+	if (target_obj->material->diffuse) {
+		shader->setTexture("u_texture", target_obj->material->diffuse, 0);
+	}
+
+	target_obj->mesh->renderAnimated(GL_TRIANGLES, &animator.getCurrentSkeleton());
+	shader->disable();
+
+	target_obj->mesh->renderBounding(target_obj->model, true);
 }
