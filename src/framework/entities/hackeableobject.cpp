@@ -3,6 +3,8 @@
 #include "framework/input.h"
 #include "game/game.h"
 #include "framework/entities/world.h"
+#include "framework/entities/functions.h"
+#include "framework/level.h"
 
 #define TABMARGIN 200.f
 #define MARGIN 30.f
@@ -516,14 +518,29 @@ std::string HackeableObject::getValueByName(const std::string& config_name, cons
 void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float seconds_elapsed) {
 	if (!ho) return;
 
-	//fan update
+	Game_Level* gameLevel = dynamic_cast<Game_Level*>(Game::instance->current_level);
+	Target* target = gameLevel ? gameLevel->target : nullptr;
+
+	// Fan update & signal emission
 	for (size_t i = 0; i < ho->functions.size(); ++i) {
 		HOFunction* f = ho->functions[i];
 		ToggleFan* fanFunc = dynamic_cast<ToggleFan*>(f);
-		if (fanFunc && fanFunc->is_active && ho->object) {
-			std::string speed_str = ho->getValueByName("max_speed", "0.0");
-			float rotation_speed = std::stof(speed_str);
-			ho->object->model.rotate(rotation_speed * seconds_elapsed, Vector3(0.0f, 1.0f, 0.0f));
+		if (fanFunc && ho->object) {
+			if (fanFunc->is_active) {
+				std::string speed_str = ho->getValueByName("max_speed", "0.0");
+				float rotation_speed = std::stof(speed_str);
+				ho->object->model.rotate(rotation_speed * seconds_elapsed, Vector3(0.0f, 1.0f, 0.0f));
+
+				// If fan is active AND max_speed >= 10, notify Target
+				if (target && rotation_speed >= 10.0f) {
+					target->sendSignal("FAN_OPENED");
+				}
+			}
+			else {
+				if (target) {
+					target->sendSignal("FAN_CLOSED");
+				}
+			}
 		}
 	}
 
@@ -570,54 +587,74 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 			//robot movement and camera update
 			EntityMesh* robot_mesh = ho->object;
 
-			std::string speed_str = ho->getValueByName("max_speed", "0.0");
-			float move_speed = std::stof(speed_str) * seconds_elapsed;
+			bool isBeingCarried = (target && (target->current_state == "PICK_VCR" || target->current_state == "CARRY_VCR" || target->current_state == "DROP_VCR"));
 
-			float turn_speed = 2.0f * seconds_elapsed;
+			if (!isBeingCarried) {
+				std::string speed_str = ho->getValueByName("max_speed", "0.0");
+				float raw_speed = std::stof(speed_str);
+				float move_speed = raw_speed * seconds_elapsed;
 
-			Vector3 robot_pos = robot_mesh->model.getTranslation();
-			Vector3 robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
+				float turn_speed = 2.0f * seconds_elapsed;
 
-			if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) robot_mesh->model.rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
-			if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) robot_mesh->model.rotate(turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+				Vector3 robot_pos = robot_mesh->model.getTranslation();
 
-			float move_dir = 0.0f;
-			if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP))   move_dir -= 1.0f;
-			if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) move_dir += 1.0f;
+				if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) robot_mesh->model.rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+				if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) robot_mesh->model.rotate(turn_speed, Vector3(0.0f, 1.0f, 0.0f));
 
-			if (move_dir != 0.0f) {
-				bool isBlocked = false;
+				float move_dir = 0.0f;
+				if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP))   move_dir -= 1.0f;
+				if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) move_dir += 1.0f;
 
-				Vector3 move_vec = robot_mesh->model.rotateVector(Vector3(move_dir, 0.0f, 0.0f));
-				Vector3 target_pos = robot_pos + (move_vec.normalize() * move_speed);
+				if (move_dir != 0.0f) {
+					bool isBlocked = false;
 
-				Vector3 col_point, col_normal;
-				Vector3 sphere_center = target_pos + Vector3(0.0f, 0.2f, 0.0f);
-				float roomba_radius = 1.f;
+					Vector3 move_vec = robot_mesh->model.rotateVector(Vector3(move_dir, 0.0f, 0.0f));
+					Vector3 target_pos = robot_pos + (move_vec.normalize() * move_speed);
 
-				for (Entity* entity : World::instance->getAllEntities()) {
-					EntityMesh* mesh_entity = dynamic_cast<EntityMesh*>(entity);
+					Vector3 col_point, col_normal;
+					Vector3 sphere_center = target_pos + Vector3(0.0f, 0.2f, 0.0f);
+					float roomba_radius = 1.f;
 
-					if (!mesh_entity || mesh_entity == robot_mesh || !mesh_entity->mesh)
-						continue;
-
-					if (mesh_entity->name.find("floor") != std::string::npos)
-						continue;
-
-					if (mesh_entity->mesh->testSphereCollision(mesh_entity->model, sphere_center, roomba_radius, col_point, col_normal)) {
-						std::cout << "Collision detected with: " << mesh_entity->name << std::endl;
-						isBlocked = true;
-						break;
+					// Direct horizontal proximity check against the Target AI
+					if (target) {
+						float dx = sphere_center.x - target->current_pos.x;
+						float dz = sphere_center.z - target->current_pos.z;
+						float horiz_dist = sqrtf(dx * dx + dz * dz);
+						if (horiz_dist < 2.2f) {
+							isBlocked = true;
+							if (raw_speed >= 10.0f) {
+								target->sendSignal("VCR_BUMP");
+							}
+						}
 					}
-				}
+					if (!isBlocked) {
+						for (Entity* entity : World::instance->getAllEntities()) {
+							EntityMesh* mesh_entity = dynamic_cast<EntityMesh*>(entity);
 
-				if (!isBlocked) {
-					robot_mesh->model.translate(move_dir * move_speed, 0.0f, 0.0f);
+							if (!mesh_entity || mesh_entity == robot_mesh || !mesh_entity->mesh)
+								continue;
+
+							if (mesh_entity->name.find("floor") != std::string::npos)
+								continue;
+
+							if (mesh_entity->mesh->testSphereCollision(mesh_entity->model, sphere_center, roomba_radius, col_point, col_normal)) {
+								isBlocked = true;
+								if (target && raw_speed >= 10.0f && mesh_entity == target->target_obj) {
+									target->sendSignal("VCR_BUMP");
+								}
+								break;
+							}
+						}
+					}
+
+					if (!isBlocked) {
+						robot_mesh->model.translate(move_dir * move_speed, 0.0f, 0.0f);
+					}
 				}
 			}
 
-			robot_pos = robot_mesh->model.getTranslation();
-			robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
+			Vector3 robot_pos = robot_mesh->model.getTranslation();
+			Vector3 robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
 			Vector3 robot_up = robot_mesh->model.topVector();
 
 			Vector3 camera_eye = robot_pos + Vector3(0, 1.2f, 0) - robot_front.normalize() * 1.4f;

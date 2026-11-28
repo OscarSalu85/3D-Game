@@ -5,15 +5,14 @@
 #include "framework/entities/entitymesh.h"
 #include "framework/entities/content.h"
 #include "framework/entities/functions.h"
-#include "framework/entities/content.h"
 #include "framework/extra/json.h"
 
 using json = nlohmann::json;
 
 class HackeableObject {
 public:
-	HackeableObject() {};           
-	virtual ~HackeableObject() {};  
+	HackeableObject() {};
+	virtual ~HackeableObject() {};
 	std::string name;
 
 	bool open = true;
@@ -40,7 +39,7 @@ public:
 
 	EntityMesh* object = nullptr;
 
-	Camera* camera = nullptr; 
+	Camera* camera = nullptr;
 	bool camera_active = false;
 
 	void render(float w, float h, float x, float y, bool root);
@@ -52,6 +51,4 @@ public:
 
 	std::string getValueByName(const std::string& config_name, const std::string& default_val = "");
 	static void updateHackableObjectFunctions(HackeableObject* ho, float seconds_elapsed);
-
 };
-

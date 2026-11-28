@@ -31,10 +31,10 @@ void ToggleFan::execute(HackeableObject* owner) {
 
 	Target* target = getTarget();
 	if (target) {
-		if (this->is_active) {
+		if (is_active && owner->getValueByName("max_speed", "0") == "10") {
 			target->sendSignal("FAN_OPENED");
 		}
-		else {
+		else if (!is_active) {
 			target->sendSignal("FAN_CLOSED");
 		}
 	}
