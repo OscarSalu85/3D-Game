@@ -129,7 +129,9 @@ bool Target::loadFromFile(const std::string& state_machine) {
 	}
 
 	Material* mat = new Material();
-	mat->shader = Shader::Get("data/shaders/skinning.vs", "data/shaders/texture.fs");
+	//mat->shader = Shader::Get("data/shaders/skinning.vs", "data/shaders/texture.fs");
+	mat->shader = Shader::Get("data/shaders/skinning.vs", "data/shaders/cel_shading.fs");
+
 	mat->color = Vector4(1.f);
 	mat->diffuse = Texture::Get("data/Testing Animations/target.png");
 
@@ -396,9 +398,17 @@ void Target::render(Camera* camera) {
 	shader->enable();
 
 	shader->setUniform("u_color", target_obj->material->color);
+	shader->setUniform("u_Kd", Vector3(1.0f, 1.0f, 1.0f));
 	shader->setUniform("u_model", target_obj->model);
 	shader->setUniform("u_camera_pos", camera->eye);
+	shader->setUniform("u_camera_position", camera->eye);
 	shader->setUniform("u_viewprojection", camera->viewprojection_matrix);
+
+	// Match your room's light uniforms (or pull them from Game_Level if stored there)
+	shader->setUniform("u_light_position", Game::instance->light->position);
+	shader->setUniform("u_light_color", Game::instance->light->color);
+	shader->setUniform("u_light_intensity", Game::instance->light->intensity);
+	shader->setUniform("u_light_radius", Game::instance->light->radius);
 
 	if (target_obj->material->diffuse) {
 		shader->setTexture("u_texture", target_obj->material->diffuse, 0);

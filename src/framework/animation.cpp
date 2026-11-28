@@ -127,7 +127,7 @@ void Skeleton::renderSkeleton(Camera* camera, Matrix44 model, Vector4 color, boo
 		m.vertices.push_back(v2);
 	}
 
-	Shader* shader = Shader::getDefaultShader("flat");
+	Shader *shader = Shader::Get("data/shaders/basic.vs", "data/shaders/cel_shading.fs");
 	shader->enable();
 	shader->setUniform("u_viewprojection", camera->viewprojection_matrix);
 	shader->setUniform("u_model", model);

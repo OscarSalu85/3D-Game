@@ -73,7 +73,8 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	// Security Camera and Robot Camera
 	json* cam_json = loadHOJson("data/cameras.json");
 
-	shader = Shader::Get("data/shaders/basic.vs", "data/shaders/phong_full.fs");
+	//shader = Shader::Get("data/shaders/basic.vs", "data/shaders/phong_full.fs");
+	shader = Shader::Get("data/shaders/basic.vs", "data/shaders/cel_shading.fs");
 
 	ui_shader = Shader::Get("data/shaders/ui.vs", "data/shaders/ui.fs");
 	quad_mesh = Mesh::Get("data/meshes/quad.obj");

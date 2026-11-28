@@ -31,6 +31,10 @@ void EntityMesh::render(Camera* camera)
 		// Animated path (skinning.vs + texture.fs)
 		shader->setUniform("u_camera_pos", camera->eye);
 		shader->setUniform("u_viewprojection", camera->viewprojection_matrix);
+		shader->setUniform("u_light_position", Game::instance->light->position);
+		shader->setUniform("u_light_color", Game::instance->light->color);
+		shader->setUniform("u_light_intensity", Game::instance->light->intensity);
+		shader->setUniform("u_light_radius", Game::instance->light->radius);
 
 		if (material && material->diffuse) {
 			shader->setTexture("u_texture", material->diffuse, 0);
