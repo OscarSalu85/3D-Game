@@ -163,6 +163,20 @@ bool Target::loadFromFile(const std::string& state_machine) {
 
 void Target::onEnterState(const std::string& new_state) {
 	current_waypoint = 0;
+	//Find closest waypoint to the target (smoother paths)
+	auto path_it = state_paths.find(new_state);
+	if (path_it != state_paths.end() && !path_it->second.empty()) {
+		float min_dist = (path_it->second[0] - current_pos).length();
+		for (size_t i = 1; i < path_it->second.size(); ++i) {
+
+			float dist = (path_it->second[i] - current_pos).length();
+			if (dist < min_dist) {
+				min_dist = dist;
+				current_waypoint = i;
+			}
+		}
+	}
+
 	state_timer = 0.0f;
 
 	if (state_yaws.count(new_state)) {
@@ -225,6 +239,9 @@ void Target::onEnterState(const std::string& new_state) {
 		}
 		std::cout << "[Target AI] Lowering VCR..." << std::endl;
 	}
+	else if (new_state == "FIX_FAN") {
+		current_pos = Vector3(15.0, -1.0, 5.0);
+	}
 	else if (new_state == "RETURN_TO_DESK") {
 		// Only finalize VCR floor placement if the target was actually handling/dropping the VCR
 		if (vcr_carry_blend > 0.0f && vcr_obj) {
@@ -234,19 +251,6 @@ void Target::onEnterState(const std::string& new_state) {
 			vcr_obj->model.scale(vcr_scale.x, vcr_scale.y, vcr_scale.z);
 		}
 		vcr_carry_blend = 0.0f;
-	}
-	else if (new_state == "USE_REMOTE") {
-		Game_Level* gl = dynamic_cast<Game_Level*>(Game::instance->current_level);
-		HackeableObject* fanHO = (gl && gl->rootHO) ? findHOByName(gl->rootHO, "fan") : nullptr;
-		std::string remote = fanHO ? fanHO->getValueByName("remote_controller", "Default") : "Default";
-
-		if (remote != "None") {
-			turnOffFanFromTarget();
-			sendSignal("FAN_CLOSED");
-		}
-		else {
-			sendSignal("REMOTE_FAILED");
-		}
 	}
 	else if (new_state == "KILL" || new_state == "DEAD") {
 		is_dead = true;
@@ -275,13 +279,29 @@ bool Target::sendSignal(const std::string& signal) {
 }
 
 void Target::update(float delta_time) {
+	//std::cout << "(" << current_pos.x << ", " << current_pos.y << ", " << current_pos.z << ") " << current_state << std::endl;
 	animator.update(delta_time);
 	state_timer += delta_time;
 
 	// 1. State timer (used by PICK_VCR, DROP_VCR, GO_CHAIR, and KILL)
 	auto dur_it = state_durations.find(current_state);
 	if (dur_it != state_durations.end() && state_timer >= dur_it->second) {
-		if (current_state == "GO_CHAIR") {
+
+		if (current_state == "USE_REMOTE") {
+			Game_Level* gl = dynamic_cast<Game_Level*>(Game::instance->current_level);
+			HackeableObject* fanHO = (gl && gl->rootHO) ? findHOByName(gl->rootHO, "fan") : nullptr;
+			std::string remote = fanHO ? fanHO->getValueByName("remote_controller", "Default") : "Default";
+
+			if (remote != "None") {
+				turnOffFanFromTarget();
+				sendSignal("FAN_CLOSED");
+			}
+			else {
+				sendSignal("REMOTE_FAILED");
+			}
+			return;
+		}
+		if (current_state == "FIX_FAN") {
 			turnOffFanFromTarget();
 		}
 		sendSignal("TIMER_DONE");

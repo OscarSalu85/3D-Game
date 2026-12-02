@@ -47,7 +47,13 @@
       }
     },
     "USE_REMOTE": {
-      "animation": "data/Testing Animations/target_sitting.skanim",
+      "animation": "data/Testing Animations/use_remote.skanim",
+      "yaw": 270.0,
+      "duration": 3.0,
+      "speed": 10.0,
+      "path": [
+        [[-12.0, -3.6, -30.0]]
+      ],
       "transitions": {
         "FAN_CLOSED": "IDLE",
         "REMOTE_FAILED": "WALK_TO_FAN"
@@ -59,8 +65,8 @@
       "path": [
         [-12.0, -3.6, 0.0],
         [-12.0, -3.6, -14.0],
-        [12.0, -3.6, -14.0],
-        [12.0, -3.6, 0.0]
+        [10.0, -3.6, -14.0],
+        [10.0, -3.6, 5.0]
       ],
       "transitions": {
         "FAN_CLOSED": "RETURN_TO_DESK",
@@ -68,9 +74,19 @@
       }
     },
     "GO_CHAIR": {
-      "animation": "data/Testing Animations/target_sitting.skanim",
-      "yaw": 0.0,
-      "duration": 12.0,
+      "animation": "data/Testing Animations/up_chair.skanim",
+      "yaw": 270.0,
+      "duration": 1.7,
+      "transitions": {
+        "VCR_BUMP": "KILL",
+        "TIMER_DONE": "FIX_FAN",
+        "FAN_CLOSED": "RETURN_TO_DESK"
+      }
+    },
+    "FIX_FAN": {
+      "animation": "data/Testing Animations/reach_up.skanim",
+      "yaw": 270.0,
+      "duration": 10.0,
       "transitions": {
         "VCR_BUMP": "KILL",
         "TIMER_DONE": "RETURN_TO_DESK",
