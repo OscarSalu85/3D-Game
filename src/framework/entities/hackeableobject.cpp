@@ -156,18 +156,22 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 void HackeableObject::update(float w, float h, float x, float y, bool root) {
 	Vector2 mp = Input::mouse_position;
 	Level* curLevel = Game::instance->current_level;
+	Game_Level* gameLevel = dynamic_cast<Game_Level*>(Game::instance->current_level);
 	HackeableObject* curHO = curLevel ? curLevel->getCurrentHO() : nullptr;
 
 	if (root) {
 		if (enteringpassword) {
 			if (isInsideBox(mp, x + MARGIN * 16, y + h * 2 + MARGIN * 3 / 2 + 30, TABMARGIN, MARGIN)) {
 				if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+					gameLevel->console->addLine("Password entered");
 					std::cout << "Enter Button pressed " << std::endl;
 					if (writtenpassword == passwordHO->password) {
+						gameLevel->console->addLine("Password is correct, access granted.");
 						std::cout << "Password correct" << std::endl;
 						passwordHO->open = true;
 					}
 					else {
+						gameLevel->console->addLine("Password is incorrect");
 						std::cout << "Password incorrect" << std::endl;
 					}
 					enteringpassword = false;
@@ -195,6 +199,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 								temp = (int)config->options.size() - 1;
 							}
 							config->currentidx = temp;
+							gameLevel->console->addLine(this->name + ": " + config->name + " set to " + config->options[config->currentidx]);
 						}
 						config->ontopback = true;
 					}
@@ -204,6 +209,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Front Pressed: " << config->name << std::endl;
 							config->currentidx = (config->currentidx + 1) % config->options.size();
+							gameLevel->console->addLine(this->name + ": " + config->name + " set to " + config->options[config->currentidx]);
 						}
 						config->ontopfront = true;
 					}
@@ -215,6 +221,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 			int i = 1;
 			if (isInsideBox(mp, -MARGIN / 2, h * 2, TABMARGIN, MARGIN)) {
 				if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+					gameLevel->console->addLine("Showing accessible Objects from " + this->name);
 					std::cout << "Accessible Objects pressed " << std::endl;
 					tab = "accobjs";
 				}
@@ -227,6 +234,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				if (isInsideBox(mp, i * TABMARGIN / 2 + TABMARGIN + MARGIN / 2, h * 2, TABMARGIN / 2, MARGIN)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Files pressed " << std::endl;
+						gameLevel->console->addLine("Showing files from " + this->name);
 						if (curLevel) curLevel->setCurrentHO(this);
 						this->tab = "files";
 					}
@@ -240,6 +248,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				if (isInsideBox(mp, i * TABMARGIN / 2 + TABMARGIN + MARGIN / 2, h * 2, TABMARGIN / 2, MARGIN)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Functions pressed " << std::endl;
+						gameLevel->console->addLine("Showing functions from " + this->name);
 						if (curLevel) curLevel->setCurrentHO(this);
 						this->tab = "functions";
 					}
@@ -255,6 +264,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "file pressed: " << file->name << std::endl;
 							currentContent = file;
+							gameLevel->console->addLine(this->name + ": Showing " + file->name);
 							if (file->type == "textfile")
 								tab = "textfile";
 							else if (file->type == "configfile")
@@ -272,6 +282,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					if (isInsideBox(mp, x + MARGIN / 2, y + h * 2 + MARGIN * 3 / 2 + i, MARGIN * 8, MARGIN / 2)) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "function pressed: " << f->name << std::endl;
+							gameLevel->console->addLine(this->name + ": Executing " + f->name);
 							f->execute(this);
 						}
 						f->ontop = true;
@@ -285,12 +296,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					if (isInsideBox(mp, x + MARGIN * 3 / 2, MARGIN * 3 / 2 + y + h * 2, MARGIN * 7 / 2, MARGIN / 2)) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << this->name << std::endl;
+							gameLevel->console->addLine("Accessing object " + this->name);
 							if (this->open) {
 								if (curLevel) curLevel->setCurrentHO(this);
 								this->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
+								gameLevel->console->addLine(this->name + " is closed");
+								gameLevel->console->addLine(this->name + ": Entering password");
 								if (curHO) {
 									curHO->passwordHO = this;
 									curHO->enteringpassword = true;
@@ -305,12 +319,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					if (isInsideBox(mp, x + TABMARGIN * 2 / 3 + MARGIN, MARGIN * 3 / 2 + y + h * 2, MARGIN * 7 / 2, MARGIN / 2)) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << this->name << std::endl;
+							gameLevel->console->addLine("Accessing object " + this->name);
 							if (this->open) {
 								if (curLevel) curLevel->setCurrentHO(this);
 								this->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
+								gameLevel->console->addLine(this->name + " is closed");
+								gameLevel->console->addLine(this->name + ": Entering password");
 								if (curHO) {
 									curHO->passwordHO = this;
 									curHO->enteringpassword = true;
@@ -324,12 +341,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					if (isInsideBox(mp, x + MARGIN, MARGIN * 3 / 2 + y + h * 2, MARGIN * 4, MARGIN / 2)) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << parent->name << std::endl;
+							gameLevel->console->addLine("Accessing object " + parent->name);
 							if (this->open) {
 								if (curLevel) curLevel->setCurrentHO(parent);
 								parent->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
+								gameLevel->console->addLine(parent->name + " is closed");
+								gameLevel->console->addLine(parent->name + ": Entering password");
 								if (curHO) {
 									curHO->passwordHO = this;
 									curHO->enteringpassword = true;
@@ -350,12 +370,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				if (isInsideBox(mp, x + -MARGIN / 2, MARGIN * 3 / 2 + y + h * 2, MARGIN * 7 / 2, MARGIN / 2)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Object pressed: " << this->name << std::endl;
+						gameLevel->console->addLine("Accessing object " + this->name);
 						if (this->open) {
 							if (curLevel) curLevel->setCurrentHO(this);
 							this->ontop = false;
 						}
 						else {
 							std::cout << "Object is closed " << std::endl;
+							gameLevel->console->addLine(this->name + " is closed");
+							gameLevel->console->addLine(this->name + ": Entering password");
 							if (curHO) {
 								curHO->passwordHO = this;
 								curHO->enteringpassword = true;
