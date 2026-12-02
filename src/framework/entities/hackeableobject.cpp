@@ -621,12 +621,24 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 
 				Vector3 robot_pos = robot_mesh->model.getTranslation();
 
-				if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) robot_mesh->model.rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
-				if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) robot_mesh->model.rotate(turn_speed, Vector3(0.0f, 1.0f, 0.0f));
-
 				float move_dir = 0.0f;
-				if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP))   move_dir -= 1.0f;
-				if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) move_dir += 1.0f;
+				if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)){ 
+					robot_mesh->model.rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+					gameLevel->console->addLine(ho->name + ": Rotating to the left");
+				}
+				if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) {
+					robot_mesh->model.rotate(turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+					gameLevel->console->addLine(ho->name + ": Rotating to the right");
+				}
+				if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP)) {
+					move_dir -= 1.0f;
+					gameLevel->console->addLine(ho->name + ": Moving forward");
+				}
+				if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) {
+					move_dir += 1.0f;
+					gameLevel->console->addLine(ho->name + ": Moving backward");
+				}
+
 
 				if (move_dir != 0.0f) {
 					bool isBlocked = false;
@@ -662,6 +674,7 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 
 							if (mesh_entity->mesh->testSphereCollision(mesh_entity->model, sphere_center, roomba_radius, col_point, col_normal)) {
 								isBlocked = true;
+								gameLevel->console->addLine(ho->name + ": VCR has bumped into an object");
 								if (target && raw_speed >= 10.0f && mesh_entity == target->target_obj) {
 									target->sendSignal("VCR_BUMP");
 								}
@@ -703,23 +716,29 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 			ho->camera->lookAt(ho->camera->eye, ho->camera->eye + front, mRotation.topVector());
 
 			if (Input::isKeyPressed(SDL_SCANCODE_Q)) {
+				gameLevel->console->addLine(ho->name + ": Zooming out, POV: " + std::format("{:.2f}", ho->camera->fov));
 				if (ho->camera->fov < 60) ho->camera->fov += zoom_speed;
 			}
 
 			if (Input::isKeyPressed(SDL_SCANCODE_E)) {
+				gameLevel->console->addLine(ho->name + ": Zooming in, POV: " + std::format("{:.2f}", ho->camera->fov));
 				if (ho->camera->fov > 2) ho->camera->fov -= zoom_speed;
 			}
 			if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) {
 				yaw -= turn_speed;
+				gameLevel->console->addLine(ho->name + ": Moving left, Yaw: " + std::format("{:.2f}", yaw) + ", Pitch: " + std::format("{:.2f}", pitch));
 			}
 			if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) {
 				yaw += turn_speed;
+				gameLevel->console->addLine(ho->name + ": Moving right, Yaw: " + std::format("{:.2f}", yaw) + ", Pitch: " + std::format("{:.2f}", pitch));
 			}
 			if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP)) {
 				pitch -= turn_speed;
+				gameLevel->console->addLine(ho->name + ": Moving up, Yaw: " + std::format("{:.2f}", yaw) + ", Pitch: " + std::format("{:.2f}", pitch));
 			}
 			if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) {
 				pitch += turn_speed;
+				gameLevel->console->addLine(ho->name + ": Moving down, Yaw: " + std::format("{:.2f}", yaw) + ", Pitch: " + std::format("{:.2f}", pitch));
 			}
 		}
 	}
