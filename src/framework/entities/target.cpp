@@ -89,7 +89,9 @@ bool Target::loadFromFile(const std::string& state_machine) {
 	current_state = data.value("initial_state", "");
 	vcr_carry_height = data.value("vcr_carry_height", vcr_carry_height);
 	vcr_forward_dist = data.value("vcr_forward_dist", vcr_forward_dist);
+	walk_animation = data.value("walk_animation", walk_animation);
 
+	state_start_positions.clear();
 	transitions.clear();
 	state_animations.clear();
 	state_paths.clear();
@@ -99,6 +101,10 @@ bool Target::loadFromFile(const std::string& state_machine) {
 
 	if (data.contains("states")) {
 		for (auto& [state_name, state_data] : data["states"].items()) {
+			if (state_data.contains("start_pos") && state_data["start_pos"].is_array() && state_data["start_pos"].size() >= 3) {
+				const auto& sp = state_data["start_pos"];
+				state_start_positions[state_name] = Vector3(sp[0].get<float>(), sp[1].get<float>(), sp[2].get<float>());
+			}
 			if (state_data.contains("animation")) {
 				state_animations[state_name] = state_data["animation"].get<std::string>();
 			}
@@ -162,6 +168,16 @@ bool Target::loadFromFile(const std::string& state_machine) {
 }
 
 void Target::onEnterState(const std::string& new_state) {
+	moving_to_start = false;
+	auto sp_it = state_start_positions.find(new_state);
+	if (sp_it != state_start_positions.end() && (sp_it->second - current_pos).length() > 0.15f) {
+		moving_to_start = true;
+		animator.playAnimation(walk_animation.c_str());
+	}
+	else if (state_animations.count(new_state)) {
+		animator.playAnimation(state_animations[new_state].c_str());
+	}
+
 	current_waypoint = 0;
 	//Find closest waypoint to the target (smoother paths)
 	auto path_it = state_paths.find(new_state);
@@ -266,11 +282,6 @@ bool Target::sendSignal(const std::string& signal) {
 		auto signal_it = state_it->second.find(signal);
 		if (signal_it != state_it->second.end()) {
 			current_state = signal_it->second;
-
-			auto anim_it = state_animations.find(current_state);
-			if (anim_it != state_animations.end()) {
-				animator.playAnimation(anim_it->second.c_str());
-			}
 			onEnterState(current_state);
 			return true;
 		}
@@ -281,6 +292,47 @@ bool Target::sendSignal(const std::string& signal) {
 void Target::update(float delta_time) {
 	//std::cout << "(" << current_pos.x << ", " << current_pos.y << ", " << current_pos.z << ") " << current_state << std::endl;
 	animator.update(delta_time);
+
+	if (moving_to_start) {
+		Vector3 dest = state_start_positions[current_state];
+		Vector3 diff = dest - current_pos;
+		float dist = diff.length();
+		float speed = state_speeds.count(current_state) ? state_speeds[current_state] : 10.0f;
+
+		if (dist < 0.15f) {
+			current_pos = dest;
+			moving_to_start = false;
+			state_timer = 0.0f;
+
+			if (state_yaws.count(current_state)) {
+				target_yaw = state_yaws[current_state];
+			}
+			if (state_animations.count(current_state)) {
+				animator.playAnimation(state_animations[current_state].c_str());
+			}
+		}
+		else {
+			Vector3 dir = diff / dist;
+			current_pos += dir * speed * delta_time;
+
+			if (fabs(dir.x) > 0.001f || fabs(dir.z) > 0.001f) {
+				target_yaw = -atan2(dir.x, dir.z);
+			}
+		}
+
+		//Keep turning and updating transform while walking to start_pos
+		current_yaw = smoothAngleTowards(current_yaw, target_yaw, turn_speed, delta_time);
+		if (target_obj) {
+			target_obj->model.setIdentity();
+			target_obj->model.translate(current_pos.x, current_pos.y, current_pos.z);
+			target_obj->model.rotate(current_yaw, Vector3(0, 1, 0));
+			target_obj->model.scale(0.05f, 0.05f, 0.05f);
+			target_obj->skeleton = &animator.getCurrentSkeleton();
+			target_obj->update(delta_time);
+		}
+		return;
+	}
+
 	state_timer += delta_time;
 
 	// 1. State timer (used by PICK_VCR, DROP_VCR, GO_CHAIR, and KILL)

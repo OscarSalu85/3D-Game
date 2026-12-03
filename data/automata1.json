@@ -2,8 +2,10 @@
   "initial_state": "IDLE",
   "vcr_carry_height": 4.5,
   "vcr_forward_dist": 2.5,
+  "walk_animation":  "data/Testing Animations/target_walking.skanim",
   "states": {
     "IDLE": {
+      "start_pos": [-18.0, -2.0, 8.0],
       "animation": "data/Testing Animations/target_sitting.skanim",
       "yaw": 90.0,
       "transitions": {
@@ -47,13 +49,10 @@
       }
     },
     "USE_REMOTE": {
+      "start_pos": [-12.0, -3.6, 4.0],
       "animation": "data/Testing Animations/use_remote.skanim",
       "yaw": 270.0,
       "duration": 3.0,
-      "speed": 10.0,
-      "path": [
-        [[-12.0, -3.6, -30.0]]
-      ],
       "transitions": {
         "FAN_CLOSED": "IDLE",
         "REMOTE_FAILED": "WALK_TO_FAN"
@@ -65,8 +64,8 @@
       "path": [
         [-12.0, -3.6, 0.0],
         [-12.0, -3.6, -14.0],
-        [10.0, -3.6, -14.0],
-        [10.0, -3.6, 5.0]
+        [9.0, -3.6, -14.0],
+        [9.0, -3.6, 6.0]
       ],
       "transitions": {
         "FAN_CLOSED": "RETURN_TO_DESK",

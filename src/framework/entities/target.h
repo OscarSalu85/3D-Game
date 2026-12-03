@@ -27,6 +27,11 @@ public:
 	float vcr_start_yaw = 0.0f;
 
 	Animator animator;
+
+	std::string walk_animation = "data/Testing Animations/target_walking.skanim";
+	std::map<std::string, Vector3> state_start_positions;
+	bool moving_to_start = false;
+
 	std::map<std::string, std::string> state_animations;
 	std::map<std::string, std::map<std::string, std::string>> transitions;
 	std::map<std::string, std::vector<Vector3>> state_paths;
