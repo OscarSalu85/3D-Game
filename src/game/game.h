@@ -55,6 +55,7 @@ public:
 	Light* light = nullptr;
 
 	UI* menu = nullptr;
+	UI* options = nullptr;
 
 	HackeableObject* currentHO = nullptr;
 	HackeableObject* rootHO = nullptr;
