@@ -45,7 +45,7 @@ class UI_Button : public UI_Element {
 public:
 	bool on_top = false;
 	Vector3 on_Top_Color;
-	UI_Function* function = nullptr; // Puntero para mantener el polimorfismo
+	UI_Function* function = nullptr; 
 	float x_size = 0;
 	float y_size = 0;
 

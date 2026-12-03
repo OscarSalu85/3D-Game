@@ -1,0 +1,28 @@
+{
+    "ui_elements":[
+        {
+            "name":"Options Menu Title",
+            "type":"title",
+            "size_font":3,
+            "center_x_offset_%":10,
+            "center_y_offset_%":10,
+            "text":"Options",
+            "color":[1.0,1.0,1.0]
+
+        },
+        {
+            "name":"Back to Main Menu Button",
+            "type":"button",
+            "size_font":2,
+            "center_x_offset_%":50,
+            "center_y_offset_%":90,
+	        "x_size":200,
+            "y_size":30,
+            "text":"Back to Main Menu",
+            "color":[1.0,1.0,1.0],
+            "on_top_color":[0.8,0.8,0.8],
+            "function":"load_level",
+            "level_id":0
+        }
+    ]
+}
