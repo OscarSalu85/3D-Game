@@ -9,6 +9,7 @@
 #include "framework/entities/hackeableobject.h"
 #include "framework/extra/json.h"
 #include "framework/entities/target.h"
+#include "framework/console.h"
 
 using json = nlohmann::json;
 
@@ -32,6 +33,7 @@ public:
 	HackeableObject* currentHO = nullptr;
 	HackeableObject* rootHO = nullptr;
 	HackeableObject* activeCameraHO = nullptr;
+	Console *console;
 
 	Target* target = nullptr;
 

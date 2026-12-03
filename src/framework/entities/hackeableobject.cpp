@@ -156,18 +156,22 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 void HackeableObject::update(float w, float h, float x, float y, bool root) {
 	Vector2 mp = Input::mouse_position;
 	Level* curLevel = Game::instance->current_level;
+	Game_Level* gameLevel = dynamic_cast<Game_Level*>(Game::instance->current_level);
 	HackeableObject* curHO = curLevel ? curLevel->getCurrentHO() : nullptr;
 
 	if (root) {
 		if (enteringpassword) {
 			if (isInsideBox(mp, x + MARGIN * 16, y + h * 2 + MARGIN * 3 / 2 + 30, TABMARGIN, MARGIN)) {
 				if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+					gameLevel->console->addLine("Password entered");
 					std::cout << "Enter Button pressed " << std::endl;
 					if (writtenpassword == passwordHO->password) {
+						gameLevel->console->addLine("Password is correct, access granted.");
 						std::cout << "Password correct" << std::endl;
 						passwordHO->open = true;
 					}
 					else {
+						gameLevel->console->addLine("Password is incorrect");
 						std::cout << "Password incorrect" << std::endl;
 					}
 					enteringpassword = false;
@@ -195,6 +199,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 								temp = (int)config->options.size() - 1;
 							}
 							config->currentidx = temp;
+							gameLevel->console->addLine(this->name + ": " + config->name + " set to " + config->options[config->currentidx]);
 						}
 						config->ontopback = true;
 					}
@@ -204,6 +209,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Front Pressed: " << config->name << std::endl;
 							config->currentidx = (config->currentidx + 1) % config->options.size();
+							gameLevel->console->addLine(this->name + ": " + config->name + " set to " + config->options[config->currentidx]);
 						}
 						config->ontopfront = true;
 					}
@@ -215,6 +221,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 			int i = 1;
 			if (isInsideBox(mp, -MARGIN / 2, h * 2, TABMARGIN, MARGIN)) {
 				if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+					gameLevel->console->addLine("Showing accessible Objects from " + this->name);
 					std::cout << "Accessible Objects pressed " << std::endl;
 					tab = "accobjs";
 				}
@@ -227,6 +234,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				if (isInsideBox(mp, i * TABMARGIN / 2 + TABMARGIN + MARGIN / 2, h * 2, TABMARGIN / 2, MARGIN)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Files pressed " << std::endl;
+						gameLevel->console->addLine("Showing files from " + this->name);
 						if (curLevel) curLevel->setCurrentHO(this);
 						this->tab = "files";
 					}
@@ -240,6 +248,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				if (isInsideBox(mp, i * TABMARGIN / 2 + TABMARGIN + MARGIN / 2, h * 2, TABMARGIN / 2, MARGIN)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Functions pressed " << std::endl;
+						gameLevel->console->addLine("Showing functions from " + this->name);
 						if (curLevel) curLevel->setCurrentHO(this);
 						this->tab = "functions";
 					}
@@ -255,6 +264,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "file pressed: " << file->name << std::endl;
 							currentContent = file;
+							gameLevel->console->addLine(this->name + ": Showing " + file->name);
 							if (file->type == "textfile")
 								tab = "textfile";
 							else if (file->type == "configfile")
@@ -272,6 +282,7 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					if (isInsideBox(mp, x + MARGIN / 2, y + h * 2 + MARGIN * 3 / 2 + i, MARGIN * 8, MARGIN / 2)) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "function pressed: " << f->name << std::endl;
+							gameLevel->console->addLine(this->name + ": Executing " + f->name);
 							f->execute(this);
 						}
 						f->ontop = true;
@@ -285,12 +296,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					if (isInsideBox(mp, x + MARGIN * 3 / 2, MARGIN * 3 / 2 + y + h * 2, MARGIN * 7 / 2, MARGIN / 2)) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << this->name << std::endl;
+							gameLevel->console->addLine("Accessing object " + this->name);
 							if (this->open) {
 								if (curLevel) curLevel->setCurrentHO(this);
 								this->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
+								gameLevel->console->addLine(this->name + " is closed");
+								gameLevel->console->addLine(this->name + ": Entering password");
 								if (curHO) {
 									curHO->passwordHO = this;
 									curHO->enteringpassword = true;
@@ -305,12 +319,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					if (isInsideBox(mp, x + TABMARGIN * 2 / 3 + MARGIN, MARGIN * 3 / 2 + y + h * 2, MARGIN * 7 / 2, MARGIN / 2)) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << this->name << std::endl;
+							gameLevel->console->addLine("Accessing object " + this->name);
 							if (this->open) {
 								if (curLevel) curLevel->setCurrentHO(this);
 								this->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
+								gameLevel->console->addLine(this->name + " is closed");
+								gameLevel->console->addLine(this->name + ": Entering password");
 								if (curHO) {
 									curHO->passwordHO = this;
 									curHO->enteringpassword = true;
@@ -324,12 +341,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 					if (isInsideBox(mp, x + MARGIN, MARGIN * 3 / 2 + y + h * 2, MARGIN * 4, MARGIN / 2)) {
 						if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 							std::cout << "Object pressed: " << parent->name << std::endl;
+							gameLevel->console->addLine("Accessing object " + parent->name);
 							if (this->open) {
 								if (curLevel) curLevel->setCurrentHO(parent);
 								parent->ontop = false;
 							}
 							else {
 								std::cout << "Object is closed " << std::endl;
+								gameLevel->console->addLine(parent->name + " is closed");
+								gameLevel->console->addLine(parent->name + ": Entering password");
 								if (curHO) {
 									curHO->passwordHO = this;
 									curHO->enteringpassword = true;
@@ -350,12 +370,15 @@ void HackeableObject::update(float w, float h, float x, float y, bool root) {
 				if (isInsideBox(mp, x + -MARGIN / 2, MARGIN * 3 / 2 + y + h * 2, MARGIN * 7 / 2, MARGIN / 2)) {
 					if (Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 						std::cout << "Object pressed: " << this->name << std::endl;
+						gameLevel->console->addLine("Accessing object " + this->name);
 						if (this->open) {
 							if (curLevel) curLevel->setCurrentHO(this);
 							this->ontop = false;
 						}
 						else {
 							std::cout << "Object is closed " << std::endl;
+							gameLevel->console->addLine(this->name + " is closed");
+							gameLevel->console->addLine(this->name + ": Entering password");
 							if (curHO) {
 								curHO->passwordHO = this;
 								curHO->enteringpassword = true;
@@ -598,12 +621,24 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 
 				Vector3 robot_pos = robot_mesh->model.getTranslation();
 
-				if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) robot_mesh->model.rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
-				if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) robot_mesh->model.rotate(turn_speed, Vector3(0.0f, 1.0f, 0.0f));
-
 				float move_dir = 0.0f;
-				if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP))   move_dir -= 1.0f;
-				if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) move_dir += 1.0f;
+				if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)){ 
+					robot_mesh->model.rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+					gameLevel->console->addLine(ho->name + ": Rotating to the left");
+				}
+				if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) {
+					robot_mesh->model.rotate(turn_speed, Vector3(0.0f, 1.0f, 0.0f));
+					gameLevel->console->addLine(ho->name + ": Rotating to the right");
+				}
+				if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP)) {
+					move_dir -= 1.0f;
+					gameLevel->console->addLine(ho->name + ": Moving forward");
+				}
+				if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) {
+					move_dir += 1.0f;
+					gameLevel->console->addLine(ho->name + ": Moving backward");
+				}
+
 
 				if (move_dir != 0.0f) {
 					bool isBlocked = false;
@@ -639,6 +674,7 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 
 							if (mesh_entity->mesh->testSphereCollision(mesh_entity->model, sphere_center, roomba_radius, col_point, col_normal)) {
 								isBlocked = true;
+								gameLevel->console->addLine(ho->name + ": VCR has bumped into an object");
 								if (target && raw_speed >= 10.0f && mesh_entity == target->target_obj) {
 									target->sendSignal("VCR_BUMP");
 								}
@@ -680,23 +716,29 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 			ho->camera->lookAt(ho->camera->eye, ho->camera->eye + front, mRotation.topVector());
 
 			if (Input::isKeyPressed(SDL_SCANCODE_Q)) {
+				gameLevel->console->addLine(ho->name + ": Zooming out, POV: " + std::format("{:.2f}", ho->camera->fov));
 				if (ho->camera->fov < 60) ho->camera->fov += zoom_speed;
 			}
 
 			if (Input::isKeyPressed(SDL_SCANCODE_E)) {
+				gameLevel->console->addLine(ho->name + ": Zooming in, POV: " + std::format("{:.2f}", ho->camera->fov));
 				if (ho->camera->fov > 2) ho->camera->fov -= zoom_speed;
 			}
 			if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) {
 				yaw -= turn_speed;
+				gameLevel->console->addLine(ho->name + ": Moving left, Yaw: " + std::format("{:.2f}", yaw) + ", Pitch: " + std::format("{:.2f}", pitch));
 			}
 			if (Input::isKeyPressed(SDL_SCANCODE_D) || Input::isKeyPressed(SDL_SCANCODE_RIGHT)) {
 				yaw += turn_speed;
+				gameLevel->console->addLine(ho->name + ": Moving right, Yaw: " + std::format("{:.2f}", yaw) + ", Pitch: " + std::format("{:.2f}", pitch));
 			}
 			if (Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_UP)) {
 				pitch -= turn_speed;
+				gameLevel->console->addLine(ho->name + ": Moving up, Yaw: " + std::format("{:.2f}", yaw) + ", Pitch: " + std::format("{:.2f}", pitch));
 			}
 			if (Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_DOWN)) {
 				pitch += turn_speed;
+				gameLevel->console->addLine(ho->name + ": Moving down, Yaw: " + std::format("{:.2f}", yaw) + ", Pitch: " + std::format("{:.2f}", pitch));
 			}
 		}
 	}

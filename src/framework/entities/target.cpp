@@ -338,14 +338,15 @@ void Target::update(float delta_time) {
 	// 1. State timer (used by PICK_VCR, DROP_VCR, GO_CHAIR, and KILL)
 	auto dur_it = state_durations.find(current_state);
 	if (dur_it != state_durations.end() && state_timer >= dur_it->second) {
+		Game_Level* gl = dynamic_cast<Game_Level*>(Game::instance->current_level);
+		HackeableObject* fanHO = (gl && gl->rootHO) ? findHOByName(gl->rootHO, "fan") : nullptr;
 
 		if (current_state == "USE_REMOTE") {
-			Game_Level* gl = dynamic_cast<Game_Level*>(Game::instance->current_level);
-			HackeableObject* fanHO = (gl && gl->rootHO) ? findHOByName(gl->rootHO, "fan") : nullptr;
 			std::string remote = fanHO ? fanHO->getValueByName("remote_controller", "Default") : "Default";
 
 			if (remote != "None") {
 				turnOffFanFromTarget();
+				gl->console->addLine(fanHO->name + ": Fan closed with remote");
 				sendSignal("FAN_CLOSED");
 			}
 			else {
@@ -354,6 +355,7 @@ void Target::update(float delta_time) {
 			return;
 		}
 		if (current_state == "FIX_FAN") {
+			gl->console->addLine(fanHO->name + ": Fan closed manually");
 			turnOffFanFromTarget();
 		}
 		sendSignal("TIMER_DONE");

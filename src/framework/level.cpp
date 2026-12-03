@@ -9,7 +9,7 @@ Game_Level::Game_Level(int id_new, json* ho_json, json* cam_json) : Level(id_new
 
 	rootHO = HackeableObject::constructHackeableObjects(*ho_json);
 	currentHO = rootHO;
-
+	console = new Console();
 	HackeableObject::linkHackableObjectsToMeshes(rootHO, World::instance->root);
 	HackeableObject::linkCamerasToHackableObjects(rootHO, *cam_json);
 
@@ -32,6 +32,7 @@ void Game_Level::render(Vector2 window_size) {
 	}
 
 	currentHO->render(width, height, 0, 0, true);
+	console->render();
 }
 
 void Game_Level::update(double seconds_elapsed, Vector2 window_size) {
