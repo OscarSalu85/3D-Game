@@ -8,6 +8,7 @@
 #include "graphics/shader.h"
 #include "graphics/texture.h"
 #include "framework/camera.h"
+#include "framework/audio.h"
 
 using json = nlohmann::json;
 
@@ -41,6 +42,15 @@ public:
 
 	std::string current_state;
 	float state_timer = 0.0f;
+
+	//Animations
+	std::string walk_sound = "data/sounds/walking.wav";
+	std::map<std::string, std::string> state_sounds;
+	std::map<std::string, bool> state_sound_loops;
+	std::map<std::string, float> state_sound_volumes;
+
+	HCHANNEL active_state_channel = 0;
+	HCHANNEL walk_channel = 0;
 
 	// Movement & Smooth Rotation
 	Vector3 current_pos = Vector3(-18.0f, -2.0f, 8.0f);

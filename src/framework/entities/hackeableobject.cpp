@@ -5,6 +5,7 @@
 #include "framework/entities/world.h"
 #include "framework/entities/functions.h"
 #include "framework/level.h"
+#include "framework/audio.h"
 
 #define TABMARGIN 200.f
 #define MARGIN 30.f
@@ -544,22 +545,41 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 	Game_Level* gameLevel = dynamic_cast<Game_Level*>(Game::instance->current_level);
 	Target* target = gameLevel ? gameLevel->target : nullptr;
 
-	// Fan update & signal emission
+	static HCHANNEL fan_channel = 0;
+	static HCHANNEL cam_move_channel = 0;
+	static float base_fan_freq = 44100.0f;
+
+	if (!Game::instance->activeCameraHO && cam_move_channel != 0) {
+		Audio::Stop(cam_move_channel);
+		cam_move_channel = 0;
+	}
+
 	for (size_t i = 0; i < ho->functions.size(); ++i) {
 		HOFunction* f = ho->functions[i];
 		ToggleFan* fanFunc = dynamic_cast<ToggleFan*>(f);
 		if (fanFunc && ho->object) {
 			if (fanFunc->is_active) {
+				if (fan_channel == 0) {
+					fan_channel = Audio::Play("data/sounds/ceiling_fan.wav", 0.5f, BASS_SAMPLE_LOOP);
+				}
 				std::string speed_str = ho->getValueByName("max_speed", "0.0");
 				float rotation_speed = std::stof(speed_str);
 				ho->object->model.rotate(rotation_speed * seconds_elapsed, Vector3(0.0f, 1.0f, 0.0f));
 
-				// If fan is active AND max_speed >= 10, notify Target
+				if (fan_channel != 0) {
+					float pitch_mult = (rotation_speed >= 10.0f) ? 2.0f : 1.0f;
+					BASS_ChannelSetAttribute(fan_channel, BASS_ATTRIB_FREQ, base_fan_freq * pitch_mult);
+				}
+
 				if (target && rotation_speed >= 10.0f) {
 					target->sendSignal("FAN_OPENED");
 				}
 			}
 			else {
+				if (fan_channel != 0) {
+					Audio::Stop(fan_channel);
+					fan_channel = 0;
+				}
 				if (target) {
 					target->sendSignal("FAN_CLOSED");
 				}
@@ -606,6 +626,23 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 
 	//update camera & movement only for the object currently using the camera
 	if (ho == Game::instance->activeCameraHO && ho->camera) {
+		bool is_cam_moving = Input::isKeyPressed(SDL_SCANCODE_W) || Input::isKeyPressed(SDL_SCANCODE_A) ||
+			Input::isKeyPressed(SDL_SCANCODE_S) || Input::isKeyPressed(SDL_SCANCODE_D) ||
+			Input::isKeyPressed(SDL_SCANCODE_Q) || Input::isKeyPressed(SDL_SCANCODE_E) ||
+			Input::isKeyPressed(SDL_SCANCODE_UP) || Input::isKeyPressed(SDL_SCANCODE_DOWN) ||
+			Input::isKeyPressed(SDL_SCANCODE_LEFT) || Input::isKeyPressed(SDL_SCANCODE_RIGHT);
+
+		if (is_cam_moving) {
+			if (cam_move_channel == 0) {
+				cam_move_channel = Audio::Play("data/sounds/camera.wav", 0.1f, BASS_SAMPLE_LOOP);
+			}
+		}
+		else if (cam_move_channel != 0) {
+			Audio::Stop(cam_move_channel);
+			cam_move_channel = 0;
+		}
+
+
 		if (ho->object) {
 			//robot movement and camera update
 			EntityMesh* robot_mesh = ho->object;

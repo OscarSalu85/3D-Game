@@ -8,6 +8,9 @@
       "start_pos": [-18.0, -2.0, 8.0],
       "animation": "data/Testing Animations/target_sitting.skanim",
       "yaw": 90.0,
+      "sound": "data/sounds/typing.wav",
+      "sound_loop": true,
+      "sound_volume": 1.0,
       "transitions": {
         "VCR_BUMP": "WALK_TO_VCR",
         "FAN_OPENED": "USE_REMOTE"

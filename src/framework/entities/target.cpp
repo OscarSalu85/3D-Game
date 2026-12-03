@@ -98,6 +98,9 @@ bool Target::loadFromFile(const std::string& state_machine) {
 	state_speeds.clear();
 	state_durations.clear();
 	state_yaws.clear();
+	state_sounds.clear();
+	state_sound_loops.clear();
+	state_sound_volumes.clear();
 
 	if (data.contains("states")) {
 		for (auto& [state_name, state_data] : data["states"].items()) {
@@ -131,6 +134,11 @@ bool Target::loadFromFile(const std::string& state_machine) {
 					transitions[state_name][signal] = target_state.get<std::string>();
 				}
 			}
+			if (state_data.contains("sound")) {
+				state_sounds[state_name] = state_data["sound"].get<std::string>();
+				state_sound_loops[state_name] = state_data.value("sound_loop", false);
+				state_sound_volumes[state_name] = state_data.value("sound_volume", 0.7f);
+			}
 		}
 	}
 
@@ -160,6 +168,11 @@ bool Target::loadFromFile(const std::string& state_machine) {
 	}
 
 	World::instance->root->addChild(target_obj);
+
+	if (state_start_positions.count(current_state)) {
+		current_pos = state_start_positions[current_state];
+	}
+
 	onEnterState(current_state);
 
 	current_yaw = target_yaw;
@@ -168,15 +181,36 @@ bool Target::loadFromFile(const std::string& state_machine) {
 }
 
 void Target::onEnterState(const std::string& new_state) {
+	if (active_state_channel != 0) {
+		Audio::Stop(active_state_channel);
+		active_state_channel = 0;
+	}
+	if (walk_channel != 0) {
+		Audio::Stop(walk_channel);
+		walk_channel = 0;
+	}
+
 	moving_to_start = false;
 	auto sp_it = state_start_positions.find(new_state);
 	if (sp_it != state_start_positions.end() && (sp_it->second - current_pos).length() > 0.15f) {
 		moving_to_start = true;
 		animator.playAnimation(walk_animation.c_str());
+		if (!walk_sound.empty()) {
+			walk_channel = Audio::Play(walk_sound, 0.5f, BASS_SAMPLE_LOOP);
+		}
 	}
-	else if (state_animations.count(new_state)) {
-		animator.playAnimation(state_animations[new_state].c_str());
+	else {
+		if (state_animations.count(new_state)) {
+			animator.playAnimation(state_animations[new_state].c_str());
+		}
+		if (state_sounds.count(new_state)) {
+			uint8_t flags = state_sound_loops[new_state] ? BASS_SAMPLE_LOOP : 0;
+			active_state_channel = Audio::Play(state_sounds[new_state], state_sound_volumes[new_state], flags);
+		}
 	}
+
+
+
 
 	current_waypoint = 0;
 	//Find closest waypoint to the target (smoother paths)
@@ -304,6 +338,15 @@ void Target::update(float delta_time) {
 			moving_to_start = false;
 			state_timer = 0.0f;
 
+			if (walk_channel != 0) {
+				Audio::Stop(walk_channel);
+				walk_channel = 0;
+			}
+			if (state_sounds.count(current_state)) {
+				uint8_t flags = state_sound_loops[current_state] ? BASS_SAMPLE_LOOP : 0;
+				active_state_channel = Audio::Play(state_sounds[current_state], state_sound_volumes[current_state], flags);
+			}
+
 			if (state_yaws.count(current_state)) {
 				target_yaw = state_yaws[current_state];
 			}
@@ -344,10 +387,12 @@ void Target::update(float delta_time) {
 		if (current_state == "USE_REMOTE") {
 			std::string remote = fanHO ? fanHO->getValueByName("remote_controller", "Default") : "Default";
 
+			Audio::Play("data/sounds/soft_click.wav", 0.9f);
 			if (remote != "None") {
 				turnOffFanFromTarget();
 				gl->console->addLine(fanHO->name + ": Fan closed with remote");
 				sendSignal("FAN_CLOSED");
+
 			}
 			else {
 				sendSignal("REMOTE_FAILED");
@@ -381,6 +426,10 @@ void Target::update(float delta_time) {
 	// 3. Waypoint movement (PICK_VCR and DROP_VCR have no path, so target stays in place)
 	auto path_it = state_paths.find(current_state);
 	if (path_it != state_paths.end() && current_waypoint < path_it->second.size()) {
+		if (walk_channel == 0 && !walk_sound.empty()) {
+			walk_channel = Audio::Play(walk_sound, 0.5f, BASS_SAMPLE_LOOP);
+		}
+
 		Vector3 target_wp = path_it->second[current_waypoint];
 		Vector3 diff = target_wp - current_pos;
 		bool is_final_vcr_step = (current_state == "WALK_TO_VCR" && current_waypoint == path_it->second.size() - 1);
@@ -399,6 +448,10 @@ void Target::update(float delta_time) {
 			current_waypoint++;
 
 			if (current_waypoint >= path_it->second.size()) {
+				if (walk_channel != 0) {
+					Audio::Stop(walk_channel);
+					walk_channel = 0;
+				}
 				sendSignal("PATH_DONE");
 			}
 		}

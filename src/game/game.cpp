@@ -12,6 +12,9 @@
 #include "framework/entities/entitymesh.h"
 #include "framework/scene_parser.h"
 
+#include "framework/audio.h" // adjust path if inside framework/
+
+
 using json = nlohmann::json;
 #include <fstream>
 #include <iostream>
@@ -62,6 +65,8 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	light->intensity = 1.0f;
 	light->position = Vector3(0, 10, 0);
 	light->radius = 50.0f;
+
+	Audio::Init();
 
 	// OpenGL flags
 	glEnable(GL_CULL_FACE); //render both sides of every triangle

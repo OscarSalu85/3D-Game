@@ -2,6 +2,8 @@
 #include "game/game.h"
 #include "framework/entities/target.h"
 
+#include "framework/audio.h" // adjust path if inside framework/
+
 void resetAllCameras(HackeableObject* ho) {
 	if (!ho) return;
 	ho->camera_active = false;
@@ -44,8 +46,7 @@ void ToggleFan::execute(HackeableObject* owner) {
 			gameLevel->console->addLine("Fan opened");
 		}
 	}
-
-};
+}
 
 void ControlRobot::execute(HackeableObject* owner) {
 	if (!owner || !owner->camera) return;
