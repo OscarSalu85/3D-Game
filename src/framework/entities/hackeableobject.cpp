@@ -560,7 +560,7 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 		if (fanFunc && ho->object) {
 			if (fanFunc->is_active) {
 				if (fan_channel == 0) {
-					fan_channel = Audio::Play("data/sounds/ceiling_fan.wav", 0.5f, BASS_SAMPLE_LOOP);
+					fan_channel = Audio::Play("data/sounds/ceiling_fan.wav", 1.f, BASS_SAMPLE_LOOP);
 				}
 				std::string speed_str = ho->getValueByName("max_speed", "0.0");
 				float rotation_speed = std::stof(speed_str);
@@ -634,7 +634,13 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 
 		if (is_cam_moving) {
 			if (cam_move_channel == 0) {
-				cam_move_channel = Audio::Play("data/sounds/camera.wav", 0.1f, BASS_SAMPLE_LOOP);
+				if (ho->object) {
+					cam_move_channel = Audio::Play("data/sounds/engine.wav", 0.1f, BASS_SAMPLE_LOOP);
+				}
+				else {
+					cam_move_channel = Audio::Play("data/sounds/camera.wav", 0.01f, BASS_SAMPLE_LOOP);
+				}
+				
 			}
 		}
 		else if (cam_move_channel != 0) {
@@ -646,6 +652,9 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 		if (ho->object) {
 			//robot movement and camera update
 			EntityMesh* robot_mesh = ho->object;
+
+			static bool wasColliding = false;
+			static float shakeTimer = 0.0f;
 
 			bool isBeingCarried = (target && (target->current_state == "PICK_VCR" || target->current_state == "CARRY_VCR" || target->current_state == "DROP_VCR"));
 
@@ -722,6 +731,12 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 
 					if (!isBlocked) {
 						robot_mesh->model.translate(move_dir * move_speed, 0.0f, 0.0f);
+						wasColliding = false;
+					}
+					else if (!wasColliding) {
+						wasColliding = true;
+						shakeTimer = 0.25f;
+						Audio::Play("data/sounds/bump.wav", 1.f);
 					}
 				}
 			}
@@ -730,8 +745,21 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 			Vector3 robot_front = robot_mesh->model.rotateVector(Vector3(-1.0f, 0.0f, 0.0f));
 			Vector3 robot_up = robot_mesh->model.topVector();
 
-			Vector3 camera_eye = robot_pos + Vector3(0, 1.2f, 0) - robot_front.normalize() * 1.4f;
-			Vector3 camera_center = camera_eye + robot_front - Vector3(0, 0.3f, 0);
+			Vector3 camera_eye = robot_pos + Vector3(0, 1.0f, 0) - robot_front.normalize() * 2.0f;
+			Vector3 camera_center = camera_eye + robot_front + Vector3(0, 0.01f, 0);
+
+			if (shakeTimer > 0.0f) {
+				shakeTimer -= seconds_elapsed;
+				float intensity = 0.08f * (shakeTimer / 0.25f);
+				Vector3 shake_offset(
+					((rand() / (float)RAND_MAX) * 2.0f - 1.0f) * intensity,
+					((rand() / (float)RAND_MAX) * 2.0f - 1.0f) * intensity,
+					((rand() / (float)RAND_MAX) * 2.0f - 1.0f) * intensity
+				);
+				camera_eye += shake_offset;
+				camera_center += shake_offset;
+			}
+
 			ho->camera->lookAt(camera_eye, camera_center, robot_up);
 		}
 		else {

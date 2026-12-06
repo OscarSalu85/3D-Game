@@ -68,7 +68,7 @@
         [-12.0, -3.6, 0.0],
         [-12.0, -3.6, -14.0],
         [9.0, -3.6, -14.0],
-        [9.0, -3.6, 6.0]
+        [8.5, -3.6, 6.0]
       ],
       "transitions": {
         "FAN_CLOSED": "RETURN_TO_DESK",
@@ -78,7 +78,7 @@
     "GO_CHAIR": {
       "animation": "data/Testing Animations/up_chair.skanim",
       "yaw": 270.0,
-      "duration": 1.7,
+      "duration": 1.6,
       "transitions": {
         "VCR_BUMP": "KILL",
         "TIMER_DONE": "FIX_FAN",
