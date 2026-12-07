@@ -76,6 +76,9 @@ public:
 	float message_duration = 5.5f;
 	bool finished = false;
 
+	std::string skip_button_label = "Skip Intro";
+	bool skip_button_hovered = false;
+
 	std::string go_button_label = "Access IP";
 	bool go_button_hovered = false;
 	int game_level_id = 3;

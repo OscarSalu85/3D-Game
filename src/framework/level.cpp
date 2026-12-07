@@ -122,6 +122,17 @@ static void getIntroButtonRect(Vector2 window_size, float& out_x, float& out_y, 
 	out_y = window_size.y - out_h - 36.0f;
 }
 
+static void getSkipIntroButtonRect(Vector2 window_size, float& out_x, float& out_y, float& out_w, float& out_h) {
+	out_w = 220.0f;
+	out_h = 44.0f;
+	out_x = window_size.x - out_w - 40.0f;
+	out_y = 36.0f;
+}
+
+static bool isPointInRect(Vector2 pt, float x, float y, float w, float h) {
+	return pt.x >= x && pt.x <= x + w && pt.y >= y && pt.y <= y + h;
+}
+
 static void switchToGameLevel(int target_id) {
 	if (!Game::instance) return;
 
@@ -157,12 +168,26 @@ Intro_Level::Intro_Level(int id_new, json* intro_json) : Level(id_new) {
 }
 
 void Intro_Level::update(double seconds_elapsed, Vector2 window_size) {
+	Vector2 mp = Input::mouse_position;
+
+	if (!finished) {
+		float skip_x, skip_y, skip_w, skip_h;
+		getSkipIntroButtonRect(window_size, skip_x, skip_y, skip_w, skip_h);
+		skip_button_hovered = isPointInRect(mp, skip_x, skip_y, skip_w, skip_h);
+		if (skip_button_hovered && Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+			switchToGameLevel(game_level_id);
+			return;
+		}
+	}
+	else {
+		skip_button_hovered = false;
+	}
+
 	if (finished) {
 		float btn_x, btn_y, btn_w, btn_h;
 		getIntroButtonRect(window_size, btn_x, btn_y, btn_w, btn_h);
-		Vector2 mp = Input::mouse_position;
 
-		go_button_hovered = (mp.x >= btn_x && mp.x <= btn_x + btn_w && mp.y >= btn_y && mp.y <= btn_y + btn_h);
+		go_button_hovered = isPointInRect(mp, btn_x, btn_y, btn_w, btn_h);
 		if (go_button_hovered && Input::wasMousePressed(SDL_BUTTON_LEFT)) {
 			switchToGameLevel(game_level_id);
 			return;
@@ -221,6 +246,19 @@ void Intro_Level::render(Vector2 window_size) {
 		}
 	}
 
+	if (!finished) {
+		float skip_x, skip_y, skip_w, skip_h;
+		getSkipIntroButtonRect(window_size, skip_x, skip_y, skip_w, skip_h);
+
+		if (Game::instance) {
+			Game* g = Game::instance;
+			g->drawUIQuad(g->ui_background_darker, g->ui_shader, g->quad_mesh, skip_w, skip_h, skip_x, skip_y, false);
+		}
+
+		Vector3 skip_color = skip_button_hovered ? Vector3(0.5f, 0.5f, 0.5f) : Vector3(1.0f, 1.0f, 1.0f);
+		drawText(skip_x + 12.0f, skip_y + 12.0f, skip_button_label, skip_color, 2.0f);
+	}
+
 	if (finished) {
 		float btn_x, btn_y, btn_w, btn_h;
 		getIntroButtonRect(window_size, btn_x, btn_y, btn_w, btn_h);
@@ -230,7 +268,6 @@ void Intro_Level::render(Vector2 window_size) {
 			g->drawUIQuad(g->ui_background_darker, g->ui_shader, g->quad_mesh, btn_w, btn_h, btn_x, btn_y, false);
 		}
 
-		// Matches the UI's default white text and dimmed grey hover tint
 		Vector3 btn_color = go_button_hovered ? Vector3(0.5f, 0.5f, 0.5f) : Vector3(1.0f, 1.0f, 1.0f);
 		drawText(btn_x + 12.0f, btn_y + 12.0f, go_button_label, btn_color, 2.0f);
 	}
