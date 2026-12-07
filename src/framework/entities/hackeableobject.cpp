@@ -6,6 +6,7 @@
 #include "framework/entities/functions.h"
 #include "framework/level.h"
 #include "framework/audio.h"
+#include <algorithm>
 
 #define TABMARGIN 200.f
 #define MARGIN 30.f
@@ -27,6 +28,46 @@ Vector3 whichColor(bool ontop, Vector3 ontopcolor, Vector3 notontopcolor) {
 	Vector3 color = notontopcolor;
 	if (ontop) color = ontopcolor;
 	return color;
+}
+
+std::string wrapText(const std::string& text, size_t max_chars_per_line) {
+	if (max_chars_per_line == 0) return text;
+
+	std::string result;
+	size_t start = 0;
+
+	while (start < text.size()) {
+		size_t newline_pos = text.find('\n', start);
+		std::string paragraph = (newline_pos == std::string::npos)
+			? text.substr(start)
+			: text.substr(start, newline_pos - start);
+
+		size_t line_start = 0;
+		while (line_start < paragraph.size()) {
+			size_t remaining = paragraph.size() - line_start;
+			if (remaining <= max_chars_per_line) {
+				result += paragraph.substr(line_start);
+				break;
+			}
+
+			size_t break_pos = paragraph.rfind(' ', line_start + max_chars_per_line);
+			if (break_pos == std::string::npos || break_pos <= line_start) {
+				result += paragraph.substr(line_start, max_chars_per_line);
+				line_start += max_chars_per_line;
+			}
+			else {
+				result += paragraph.substr(line_start, break_pos - line_start);
+				line_start = break_pos + 1;
+			}
+			result += '\n';
+		}
+
+		if (newline_pos == std::string::npos) break;
+		result += '\n';
+		start = newline_pos + 1;
+	}
+
+	return result;
 }
 
 void HackeableObject::render(float w, float h, float x, float y, bool root) {
@@ -82,7 +123,15 @@ void HackeableObject::render(float w, float h, float x, float y, bool root) {
 			// TextFiles
 			if (tab == "textfile") {
 				tabcolor = NOTONTOPTAB;
-				drawText(x + MARGIN * 3 / 2, y + h * 2 + MARGIN * 3 / 2, ((TextContent*)this->currentContent)->text, tabcolor, 2);
+				float scale = 1.5f;
+				float text_x = x + MARGIN * 3 / 2;
+				float console_x = w - 260.0f * (w / 1000.0f);
+				float available_width = std::max(console_x - text_x - MARGIN, 50.0f);
+				float char_width = 8.0f * scale;
+				size_t max_chars = std::max((size_t)(available_width / char_width), (size_t)10);
+
+				std::string wrapped = wrapText(((TextContent*)this->currentContent)->text, max_chars);
+				drawText(text_x, y + h * 2 + MARGIN * 3 / 2, wrapped, tabcolor, scale);
 			}
 
 			if (tab == "configfile") {
@@ -640,7 +689,7 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 				else {
 					cam_move_channel = Audio::Play("data/sounds/camera.wav", 0.01f, BASS_SAMPLE_LOOP);
 				}
-				
+
 			}
 		}
 		else if (cam_move_channel != 0) {
@@ -668,7 +717,7 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 				Vector3 robot_pos = robot_mesh->model.getTranslation();
 
 				float move_dir = 0.0f;
-				if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)){ 
+				if (Input::isKeyPressed(SDL_SCANCODE_A) || Input::isKeyPressed(SDL_SCANCODE_LEFT)) {
 					robot_mesh->model.rotate(-turn_speed, Vector3(0.0f, 1.0f, 0.0f));
 					gameLevel->console->addLine(ho->name + ": Rotating to the left");
 				}

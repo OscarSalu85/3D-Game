@@ -1,91 +1,91 @@
 {
 	"name": "sec_cam",
 	"open": "true",
-	"password" : "",
-  "functions" : ["accessCamera"],
+	"password": "",
+	"functions": ["accessCamera"],
 	"files": [],
-	"accessibleObjects": 
-	[
+	"accessibleObjects": [
 		{
-      "name": "pc",
-      "open": "false",
-      "password" : "135246",
-      "files": 
-      [
-        {
-        "name": "mail 1",
-        "type": "textfile",
-        "text": "Hello, this is the text test 1"
-        },
-        {
-        "name": "mail 2",
-        "type": "textfile",
-        "text": "Hello, this is the text test 2"
-        },
-        {
-        "name": "mail 3",
-        "type": "textfile",
-        "text": "Hello, this is the text test 3"
-        }
-      ],
-      "accessibleObjects": 
-		  [
-        {
-        "name": "fan",
-        "open": "true",
-        "password" : "",
-        "functions" : ["toggleFan"],
-        "files": 
-        [
-          {
-          "name": "fan_config_file",
-          "type": "configfile",
-          "configurations": [
-            {
-            "name": "max_speed",
-            "options": ["5", "10", "0"]
-            },
-            {
-            "name": "remote_controller",
-            "options": ["Default", "None"]
-            },
-            {
-            "name": "light_color",
-            "options": ["Default", "Yellow", "Red"]
-            }
-          ]        
-          }
-        ],
-        "accessibleObjects": []
-		    },
-        {
-        "name": "vcr",
-        "open": "true",
-        "password" : "",
-        "functions" : ["controlRobot"],
-        "files": 
-        [
-          {
-          "name": "vcr_config_file",
-          "type": "configfile",
-          "configurations": [
-            {
-            "name": "max_speed",
-            "options": ["5", "10", "0"]
-            },
-            {
-            "name": "light_color",
-            "options": ["Default", "Red", "Blue"]
-            },
-            {
-            "name": "display",
-            "options": ["Default", "Cat", "Dog"]
-            }
-            ]   
-          }
-        ],
-        "accessibleObjects": []
-		    }
+			"name": "pc",
+			"open": "false",
+			"password": "135246",
+			"files": [
+				{
+					"name": "Mail: Welcome to the department",
+					"type": "textfile",
+					"text": "From: bob@coldmail.com\nTo: eli@coldmail.com\nSubject: Welcome to the department\n\nHi Eli,\nI'm Bob, head of your new department. Welcome aboard! Things get pretty intense around here, so please be careful when handling the chemicals - it wouldn't be the first time something exploded in the lab. Don't worry too much though, you'll get the hang of it.\n\nBest,\nBob"
+				},
+				{
+					"name": "Mail: Thank you for the robot vacuum",
+					"type": "textfile",
+					"text": "From: bob@coldmail.com\nTo: eli@coldmail.com\nSubject: Thank you for the robot vacuum\n\nHi Eli,\nI wanted to thank you again for gifting me the robot vacuum. Things have been pretty quiet at home since my dog Max passed away, and having it around has honestly helped a lot with the loneliness. My only issue is that it keeps bumping into me at full speed while I'm working. I tried lowering its max speed, though it still seems to hit top speed at random. I'll figure out a fix soon - wish me luck!\n\nThanks,\nBob"
+				},
+				{
+					"name": "Mail: Robot vacuum update",
+					"type": "textfile",
+					"text": "From: bob@coldmail.com\nTo: eli@coldmail.com\nSubject: Robot vacuum update\n\nHi Eli,\nGood news - I think I solved the vacuum issue! There's a thick cable running across the lab floor that the robot can't cross. Whenever it starts getting in my way, I just pick it up and set it down on the other side.\n\nCheers,\nBob"
+				},
+				{
+					"name": "Mail: Lab temperature",
+					"type": "textfile",
+					"text": "From: bob@coldmail.com\nTo: eli@coldmail.com\nSubject: Lab temperature\n\nHi Eli,\nIt's getting freezing in the lab lately. Could you please leave the fan off, or at least avoid running it at full speed? Appreciate it.\n\nThanks,\nBob"
+				}
+			],
+			"accessibleObjects": [
+				{
+					"name": "fan",
+					"open": "true",
+					"password": "",
+					"functions": ["toggleFan"],
+					"files": [
+						{
+							"name": "fan_config_file",
+							"type": "configfile",
+							"configurations": [
+								{
+									"name": "max_speed",
+									"options": ["5", "10", "0"]
+								},
+								{
+									"name": "remote_controller",
+									"options": ["Default", "None"]
+								},
+								{
+									"name": "light_color",
+									"options": ["Default", "Yellow", "Red"]
+								}
+							]
+						}
+					],
+					"accessibleObjects": []
+				},
+				{
+					"name": "vcr",
+					"open": "true",
+					"password": "",
+					"functions": ["controlRobot"],
+					"files": [
+						{
+							"name": "vcr_config_file",
+							"type": "configfile",
+							"configurations": [
+								{
+									"name": "max_speed",
+									"options": ["5", "10", "0"]
+								},
+								{
+									"name": "light_color",
+									"options": ["Default", "Red", "Blue"]
+								},
+								{
+									"name": "display",
+									"options": ["Default", "Cat", "Dog"]
+								}
+							]
+						}
+					],
+					"accessibleObjects": []
+				}
 			]
 		}
 	]
