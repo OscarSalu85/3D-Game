@@ -102,11 +102,13 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 
 	Level* main_menu = new Menu_Level(0, menu);
 	Level* options_menu = new Menu_Level(1, options);
-	Level* game_menu = new Game_Level(2, ho_json, cam_json);
+	Level* game_menu = new Game_Level(3, ho_json, cam_json);
+	Level* intro_menu = new Intro_Level(2, loadHOJson("data/intro/intro.json"));
 
 	levels.push_back(main_menu);
 	levels.push_back(options_menu);
 	levels.push_back(game_menu);
+	levels.push_back(intro_menu);
 
 	current_level = main_menu;
 

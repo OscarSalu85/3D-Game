@@ -57,11 +57,11 @@ void main()
     float signal = clamp(luma * light_val * 1.25 + ir_rim + edge_sharp, 0.03, 1.0);
     signal = smoothstep(0.04, 0.90, signal);
 
-    // Banda clara ancha y franjas oscuras un poco más marcadas
+    // Banda clara ancha y franjas oscuras un poco más oscuras
     float wave = 0.5 + 0.5 * sin(gl_FragCoord.y * 1.55);
     float bright_band = pow(wave, 0.36);
-    float dark_line = smoothstep(0.0, 0.38, wave);
-    float scanline = mix(0.78, 1.12, bright_band) * mix(0.66, 1.0, dark_line);
+    float dark_line = smoothstep(0.0, 0.40, wave);
+    float scanline = mix(0.78, 1.12, bright_band) * mix(0.54, 1.0, dark_line);
 
     float grain = (hash12(gl_FragCoord.xy + fract(u_light_position.xy) * 100.0) - 0.5) * 0.06;
     float crt_luma = clamp(signal * scanline + grain, 0.0, 1.0);

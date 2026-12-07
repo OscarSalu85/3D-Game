@@ -10,7 +10,7 @@
 #include "framework/extra/json.h"
 #include "framework/entities/target.h"
 #include "framework/console.h"
-
+#include "framework/intro.h"
 using json = nlohmann::json;
 
 class Level {
@@ -33,7 +33,7 @@ public:
 	HackeableObject* currentHO = nullptr;
 	HackeableObject* rootHO = nullptr;
 	HackeableObject* activeCameraHO = nullptr;
-	Console *console;
+	Console* console;
 
 	Target* target = nullptr;
 
@@ -53,6 +53,35 @@ public:
 
 	Menu_Level(int id_new) : Level(id_new) {}
 	Menu_Level(int id_new, UI* ui) : Level(id_new), menu(ui) {}
+
+	void render(Vector2 window_size) override;
+	void update(double seconds_elapsed, Vector2 window_size) override;
+};
+
+class Tutorial_Level : public Level {
+public:
+
+	Tutorial_Level(int id_new) : Level(id_new) {}
+
+
+	void render(Vector2 window_size) override;
+	void update(double seconds_elapsed, Vector2 window_size) override;
+};
+
+class Intro_Level : public Level {
+public:
+	std::vector<Message> messages;
+	size_t current_index = 0;
+	float message_timer = 0.0f;
+	float message_duration = 5.5f;
+	bool finished = false;
+
+	std::string go_button_label = "Access IP";
+	bool go_button_hovered = false;
+	int game_level_id = 3;
+
+	Intro_Level(int id_new) : Level(id_new) {}
+	Intro_Level(int id_new, json* intro_json);
 
 	void render(Vector2 window_size) override;
 	void update(double seconds_elapsed, Vector2 window_size) override;

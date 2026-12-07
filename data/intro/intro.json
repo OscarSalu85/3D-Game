@@ -1,0 +1,53 @@
+{
+    "messages": [
+        {
+            "user": "Anonymous",
+            "content": "Hi, are you ReaperNet?"
+        },
+        {
+            "user": "ReaperNet",
+            "content": "Yes, what do you need?"
+        },
+        {
+            "user": "Anonymous",
+            "content": "Is it true that you accept any job?"
+        },
+        {
+            "user": "ReaperNet",
+            "content": "Depends on the job and pay, what are you looking for?, deleting some files or something like that?"
+        },
+        {
+            "user": "Anonymous",
+            "content": "More or less, can you delete someone?"
+        },
+        {
+            "user": "ReaperNet",
+            "content": "Someone?, do you mean killing someone?, I am a hacker, not a hitman."
+        },
+        {
+            "user": "Anonymous",
+            "content": "I though you were more professional, if your skills are as they say, you can do it, I sent you something to change your mind"
+        },
+        {
+            "user": "Crypto-Wallet",
+            "content": "Transaction from ### to your account for amount of **.000.000$ has been received"
+        },
+        {
+            "user": "ReaperNet",
+            "content": "Is this for real???"
+        },
+        {
+            "user": "Anonymous",
+            "content": "This is just one part of the total, are we on the same page now?"
+        },
+        {
+            "user": "ReaperNet",
+            "content": "Yes, send me the information and I will proceed"
+        },
+        {
+            "user": "Anonymous",
+            "content": "This is the IP of the acces point of the target's system ###.###.###.###, the target is Bob, good luck"
+        }
+    ]
+
+}
