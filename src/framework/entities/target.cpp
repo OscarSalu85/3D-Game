@@ -196,7 +196,7 @@ void Target::onEnterState(const std::string& new_state) {
 		moving_to_start = true;
 		animator.playAnimation(walk_animation.c_str());
 		if (!walk_sound.empty()) {
-			walk_channel = Audio::Play(walk_sound, 0.4f, BASS_SAMPLE_LOOP);
+			walk_channel = Audio::Play(walk_sound, 0.1f, BASS_SAMPLE_LOOP);
 		}
 	}
 	else {
