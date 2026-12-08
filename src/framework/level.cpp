@@ -142,7 +142,7 @@ void Game_Level::render(Vector2 window_size) {
 			drawText(width - 320, 20, "WASD/Direction Keys to rotate\nEQ to change zoom", Vector3(1.0f, 1.0f, 1.0f), 2);
 		}
 		else if (Game::instance->activeCameraHO->name == "vcr") {
-			drawText(width - 300, 20, "WASD/Direction Keys to move", Vector3(1.0f, 1.0f, 1.0f), 2);
+			drawText(width - 320, 20, "WASD/Direction Keys to move", Vector3(1.0f, 1.0f, 1.0f), 2);
 		}
 	}
 
