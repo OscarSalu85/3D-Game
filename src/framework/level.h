@@ -33,7 +33,7 @@ public:
 	HackeableObject* currentHO = nullptr;
 	HackeableObject* rootHO = nullptr;
 	HackeableObject* activeCameraHO = nullptr;
-	Console* console;
+	Console* console = nullptr;
 
 	Target* target = nullptr;
 
@@ -60,9 +60,19 @@ public:
 
 class Tutorial_Level : public Level {
 public:
+	struct Slide {
+		std::string title;
+		std::string body;
+	};
 
-	Tutorial_Level(int id_new) : Level(id_new) {}
+	std::vector<Slide> slides;
+	size_t current_slide = 0;
 
+	bool prev_hovered = false;
+	bool next_hovered = false;
+	int game_level_id = 3;
+
+	Tutorial_Level(int id_new);
 
 	void render(Vector2 window_size) override;
 	void update(double seconds_elapsed, Vector2 window_size) override;
@@ -81,7 +91,7 @@ public:
 
 	std::string go_button_label = "Access IP";
 	bool go_button_hovered = false;
-	int game_level_id = 3;
+	int game_level_id = 4;
 
 	Intro_Level(int id_new) : Level(id_new) {}
 	Intro_Level(int id_new, json* intro_json);
