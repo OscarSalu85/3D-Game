@@ -137,12 +137,12 @@ void Game_Level::render(Vector2 window_size) {
 		g->drawUIQuad(g->ui_background_darker, g->ui_shader, g->quad_mesh, width, 40.0f, pos_x, pos_y, false);
 	}
 
-	if (g->activeCameraHO) {
-		if (g->activeCameraHO->name == "sec_camera") {
-			drawText(width * 0.5f, height * 2.0f, "WASD/Direction Keys to rotate\nEQ to change zoom", Vector3(1.0f, 1.0f, 1.0f), 2);
+	if (Game::instance->activeCameraHO) {
+		if (Game::instance->activeCameraHO->name == "sec_cam") {
+			drawText(width - 320, 20, "WASD/Direction Keys to rotate\nEQ to change zoom", Vector3(1.0f, 1.0f, 1.0f), 2);
 		}
-		else if (g->activeCameraHO->name == "vcr") {
-			drawText(width * 0.5f, height * 2.0f, "WASD to move", Vector3(1.0f, 1.0f, 1.0f), 2);
+		else if (Game::instance->activeCameraHO->name == "vcr") {
+			drawText(width - 160, 20, "WASD/Direction Keys to move", Vector3(1.0f, 1.0f, 1.0f), 2);
 		}
 	}
 
