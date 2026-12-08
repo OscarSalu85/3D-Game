@@ -35,10 +35,10 @@
       "animation": "data/Testing Animations/target_carrying.skanim",
       "speed": 8.0,
       "path": [
-        [-12.0, -3.6, 0.0],
-        [-12.0, -3.6, -14.0],
-        [12.0, -3.6, -14.0],
-        [12.0, -3.6, 0.0]
+        [-12.0, -3.8, 0.0],
+        [-12.0, -3.8, -14.0],
+        [12.0, -3.8, -14.0],
+        [12.0, -3.8, 0.0]
       ],
       "transitions": {
         "PATH_DONE": "DROP_VCR"
@@ -52,7 +52,7 @@
       }
     },
     "USE_REMOTE": {
-      "start_pos": [-12.0, -3.6, 4.0],
+      "start_pos": [-12.0, -3.8, 4.0],
       "animation": "data/Testing Animations/use_remote.skanim",
       "yaw": 270.0,
       "duration": 3.0,
@@ -65,10 +65,10 @@
       "animation": "data/Testing Animations/target_walking.skanim",
       "speed": 10.0,
       "path": [
-        [-12.0, -3.6, 0.0],
-        [-12.0, -3.6, -14.0],
-        [8.5, -3.6, -14.0],
-        [8.5, -3.6, 6.0]
+        [-12.0, -3.8, 0.0],
+        [-12.0, -3.8, -14.0],
+        [8.5, -3.8, -14.0],
+        [8.5, -3.8, 6.0]
       ],
       "transitions": {
         "FAN_CLOSED": "RETURN_TO_DESK",
@@ -91,7 +91,7 @@
       "speed": 10.0,
       "duration": 10.0,
       "path":[
-        [16.5, -1.0, 6.0]
+        [16.5, -2.0, 6.0]
       ],
       "transitions": {
         "VCR_BUMP": "KILL",
@@ -103,10 +103,10 @@
       "animation": "data/Testing Animations/target_walking.skanim",
       "speed": 10.0,
       "path": [
-        [12.0, -3.6, 0.0],
-        [12.0, -3.6, -14.0],
-        [-12.0, -3.6, -14.0],
-        [-12.0, -3.6, 0.0],
+        [12.0, -3.8, 0.0],
+        [12.0, -3.8, -14.0],
+        [-12.0, -3.8, -14.0],
+        [-12.0, -3.8, 0.0],
         [-18.0, -2.0, 8.0]
       ],
       "transitions": {
@@ -118,10 +118,10 @@
       "animation": "data/Testing Animations/target_walking.skanim",
       "speed": 10.0,
       "path": [
-        [12.0, -3.6, 0.0],
-        [12.0, -3.6, -14.0],
-        [-12.0, -3.6, -14.0],
-        [-12.0, -3.6, 0.0]
+        [12.0, -3.8, 0.0],
+        [12.0, -3.8, -14.0],
+        [-12.0, -3.8, -14.0],
+        [-12.0, -3.8, 0.0]
       ],
       "transitions": {
         "PATH_DONE": "USE_REMOTE"
@@ -132,7 +132,7 @@
       "duration": 1.5,
       "speed": 10.0,
       "path":[
-        [15.0, -3.6, 6.0]
+        [15.0, -3.8, 6.0]
       ],
       "transitions": {
         "TIMER_DONE": "DEAD"

@@ -4,6 +4,9 @@
 #include "game/game.h"
 #include "framework/entities/world.h"
 #include <algorithm>
+#include "framework/scene_parser.h"
+
+json* loadHOJson(const std::string& filepath);
 
 static std::string wrapChatText(const std::string& text, size_t max_chars_per_line) {
 	if (max_chars_per_line == 0) return text;
@@ -74,6 +77,34 @@ static void switchToGameLevel(int target_id) {
 			std::cout << "Level Loaded: " << lvl->name << std::endl;
 			Game::instance->current_level = lvl;
 			return;
+		}
+	}
+}
+
+void restartGameLevel(int game_level_id) {
+	BASS_Stop();
+	BASS_Start();
+
+	Game::instance->camera = nullptr;
+	Game::instance->activeCameraHO = nullptr;
+
+	if (World::instance && World::instance->root) {
+		World::instance->root->children.clear();
+		SceneParser parser;
+		parser.parse("data/myscene.scene", World::instance->root);
+	}
+
+	json* ho_json = loadHOJson("data/hackeableObjects/ho.json");
+	json* cam_json = loadHOJson("data/cameras.json");
+
+	Level* fresh_level = new Game_Level(game_level_id, ho_json, cam_json);
+
+	for (size_t i = 0; i < Game::instance->levels.size(); ++i) {
+		if (Game::instance->levels[i]->id == game_level_id) {
+			delete Game::instance->levels[i];
+			Game::instance->levels[i] = fresh_level;
+			Game::instance->current_level = nullptr;
+			break;
 		}
 	}
 }
@@ -155,6 +186,18 @@ void Game_Level::update(double seconds_elapsed, Vector2 window_size) {
 
 	if (target) {
 		target->update((float)seconds_elapsed);
+
+		if (target->is_dead) {
+
+			death_timer += (float)seconds_elapsed;
+			if (death_timer >= end_delay) {
+				restartGameLevel(3);
+				Game::instance->camera = nullptr;
+				Game::instance->activeCameraHO = nullptr;
+				switchToGameLevel(5);
+				return;
+			}
+		}
 	}
 
 	HackeableObject::updateHackableObjectFunctions(rootHO, (float)seconds_elapsed);

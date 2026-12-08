@@ -106,6 +106,12 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	Level* game_menu = new Game_Level(3, ho_json, cam_json);
 	Level* tutorial_menu = new Tutorial_Level(4);
 
+	Intro_Level* outro_menu = new Intro_Level(5, loadHOJson("data/intro/outro.json"));
+	outro_menu->game_level_id = 0;
+	outro_menu->skip_button_label = "Skip";
+	outro_menu->go_button_label = "Back to Menu";
+	levels.push_back(outro_menu);
+
 	levels.push_back(main_menu);
 	levels.push_back(options_menu);
 	levels.push_back(game_menu);

@@ -37,6 +37,9 @@ public:
 
 	Target* target = nullptr;
 
+	float death_timer = 0.0f;
+	float end_delay = 3.0f; 
+
 	Game_Level(int id_new) : Level(id_new) {}
 	Game_Level(int id_new, json* ho_json, json* cam_json);
 
