@@ -5,74 +5,6 @@
 #include "framework/entities/world.h"
 #include <algorithm>
 
-Game_Level::Game_Level(int id_new, json* ho_json, json* cam_json) : Level(id_new) {
-	if (!ho_json || !cam_json) return;
-
-	rootHO = HackeableObject::constructHackeableObjects(*ho_json);
-	currentHO = rootHO;
-	console = new Console();
-	HackeableObject::linkHackableObjectsToMeshes(rootHO, World::instance->root);
-	HackeableObject::linkCamerasToHackableObjects(rootHO, *cam_json);
-
-	target = new Target();
-	target->loadFromFile("data/automata1.json");
-}
-
-void Game_Level::render(Vector2 window_size) {
-	if (!currentHO) return;
-
-	float width = (float)window_size.x;
-	float height = (float)window_size.y / 3.0f;
-	float pos_x = 0.0f;
-	float pos_y = (float)window_size.y - height;
-
-	Game* g = Game::instance;
-	g->drawUIQuad(g->ui_background, g->ui_shader, g->quad_mesh, width, height, pos_x, pos_y, false);
-	if (!currentHO->enteringpassword) {
-		g->drawUIQuad(g->ui_background_darker, g->ui_shader, g->quad_mesh, width, 40.0f, pos_x, pos_y, false);
-	}
-	if (Game::instance->activeCameraHO) {
-		if (Game::instance->activeCameraHO->name == "sec_cam") {
-			drawText(width - 220, 20, "WASD to rotate\nEQ to change zoom", Vector3(1.0f, 1.0f, 1.0f), 2);
-		}
-		else if (Game::instance->activeCameraHO->name == "vcr") {
-			drawText(width - 160,20, "WASD to move", Vector3(1.0f, 1.0f, 1.0f), 2);
-		}
-	}
-	currentHO->render(width, height, 0, 0, true);
-	console->render();
-}
-
-void Game_Level::update(double seconds_elapsed, Vector2 window_size) {
-	if (!rootHO || !currentHO) return;
-
-	if (target) {
-		target->update((float)seconds_elapsed);
-	}
-
-	HackeableObject::updateHackableObjectFunctions(rootHO, (float)seconds_elapsed);
-
-	float width = (float)window_size.x;
-	float height = (float)window_size.y / 3.0f;
-	currentHO->update(width, height, 0, 0, true);
-}
-
-void Menu_Level::render(Vector2 window_size) {
-	if (menu) menu->render();
-}
-
-void Menu_Level::update(double seconds_elapsed, Vector2 window_size) {
-	if (menu) menu->update();
-}
-
-void Tutorial_Level::render(Vector2 window_size) {
-
-}
-
-void Tutorial_Level::update(double seconds_elapsed, Vector2 window_size) {
-
-}
-
 static std::string wrapChatText(const std::string& text, size_t max_chars_per_line) {
 	if (max_chars_per_line == 0) return text;
 
@@ -122,6 +54,30 @@ static size_t countLines(const std::string& text) {
 	return lines;
 }
 
+static bool isPointInRect(Vector2 pt, float x, float y, float w, float h) {
+	return pt.x >= x && pt.x <= x + w && pt.y >= y && pt.y <= y + h;
+}
+
+static void switchToGameLevel(int target_id) {
+	if (!Game::instance) return;
+
+	for (Level* lvl : Game::instance->levels) {
+		if (lvl && lvl->id == target_id) {
+			std::cout << "Level Loaded: " << lvl->name << std::endl;
+			Game::instance->current_level = lvl;
+			return;
+		}
+	}
+
+	for (Level* lvl : Game::instance->levels) {
+		if (dynamic_cast<Game_Level*>(lvl)) {
+			std::cout << "Level Loaded: " << lvl->name << std::endl;
+			Game::instance->current_level = lvl;
+			return;
+		}
+	}
+}
+
 static void getIntroButtonRect(Vector2 window_size, float& out_x, float& out_y, float& out_w, float& out_h) {
 	out_w = 220.0f;
 	out_h = 44.0f;
@@ -136,18 +92,183 @@ static void getSkipIntroButtonRect(Vector2 window_size, float& out_x, float& out
 	out_y = 36.0f;
 }
 
-static bool isPointInRect(Vector2 pt, float x, float y, float w, float h) {
-	return pt.x >= x && pt.x <= x + w && pt.y >= y && pt.y <= y + h;
+static void getTutPrevRect(Vector2 window_size, float& out_x, float& out_y, float& out_w, float& out_h) {
+	out_w = 180.0f;
+	out_h = 44.0f;
+	out_x = 60.0f;
+	out_y = window_size.y - out_h - 40.0f;
 }
 
-static void switchToGameLevel(int target_id) {
-	for (const auto& level : Game::instance->levels) {
-		if (level->id == target_id) {
-			std::cout << "Level Loaded: " << level->name << std::endl;
-			Game::instance->current_level = level;
-			break;
+static void getTutNextRect(Vector2 window_size, float& out_x, float& out_y, float& out_w, float& out_h) {
+	out_w = 200.0f;
+	out_h = 44.0f;
+	out_x = window_size.x - out_w - 60.0f;
+	out_y = window_size.y - out_h - 40.0f;
+}
+
+Game_Level::Game_Level(int id_new, json* ho_json, json* cam_json) : Level(id_new) {
+	if (!ho_json || !cam_json) return;
+
+	rootHO = HackeableObject::constructHackeableObjects(*ho_json);
+	currentHO = rootHO;
+	console = new Console();
+	if (World::instance && World::instance->root) {
+		HackeableObject::linkHackableObjectsToMeshes(rootHO, World::instance->root);
+	}
+	HackeableObject::linkCamerasToHackableObjects(rootHO, *cam_json);
+
+	target = new Target();
+	target->loadFromFile("data/automata1.json");
+}
+
+void Game_Level::render(Vector2 window_size) {
+	if (!currentHO) return;
+
+	float width = (float)window_size.x;
+	float height = (float)window_size.y / 3.0f;
+	float pos_x = 0.0f;
+	float pos_y = (float)window_size.y - height;
+
+	Game* g = Game::instance;
+	if (!g) return;
+
+	g->drawUIQuad(g->ui_background, g->ui_shader, g->quad_mesh, width, height, pos_x, pos_y, false);
+	if (!currentHO->enteringpassword) {
+		g->drawUIQuad(g->ui_background_darker, g->ui_shader, g->quad_mesh, width, 40.0f, pos_x, pos_y, false);
+	}
+
+	if (g->activeCameraHO) {
+		if (g->activeCameraHO->name == "sec_camera") {
+			drawText(width * 0.5f, height * 2.0f, "WASD/Direction Keys to rotate\nEQ to change zoom", Vector3(1.0f, 1.0f, 1.0f), 2);
+		}
+		else if (g->activeCameraHO->name == "vcr") {
+			drawText(width * 0.5f, height * 2.0f, "WASD to move", Vector3(1.0f, 1.0f, 1.0f), 2);
 		}
 	}
+
+	currentHO->render(width, height, 0, 0, true);
+	if (console) console->render();
+}
+
+void Game_Level::update(double seconds_elapsed, Vector2 window_size) {
+	if (!rootHO || !currentHO) return;
+
+	if (target) {
+		target->update((float)seconds_elapsed);
+	}
+
+	HackeableObject::updateHackableObjectFunctions(rootHO, (float)seconds_elapsed);
+
+	float width = (float)window_size.x;
+	float height = (float)window_size.y / 3.0f;
+	currentHO->update(width, height, 0, 0, true);
+}
+
+void Menu_Level::render(Vector2 window_size) {
+	if (menu) menu->render();
+}
+
+void Menu_Level::update(double seconds_elapsed, Vector2 window_size) {
+	if (menu) menu->update();
+}
+
+Tutorial_Level::Tutorial_Level(int id_new) : Level(id_new) {
+	slides = {
+		{
+			"1. HACKABLE OBJECTS & TABS",
+			"- accesible_objects: Browse connected devices.\n"
+			"  Green devices are open; Red devices require a password.\n"
+			"- content: Read emails/notes for clues and adjust config files (<< / >>).\n"
+			"- functions: Trigger device actions in the real world."
+		},
+		{
+			"2. CAMERA, ROBOT & PASSWORD CONTROLS",
+			"- Security Camera: Use WASD / Arrows to rotate, Q / E to zoom.\n"
+			"- Vacuum Robot (VCR): Use WASD / Arrows to drive and bump objects.\n"
+			"- Locked Devices: Type the password on your keyboard and click Send."
+		},
+		{
+			"3. MISSION OBJECTIVE",
+			"- Check the right-hand terminal for live system feedback.\n"
+			"- Combine clues, config tweaks, and device functions to eliminate the target.\n"
+			"- There is no game over - experiment until you find the right chain."
+		}
+	};
+}
+
+void Tutorial_Level::update(double seconds_elapsed, Vector2 window_size) {
+	if (slides.empty()) return;
+
+	Vector2 mp = Input::mouse_position;
+
+	if (current_slide > 0) {
+		float px, py, pw, ph;
+		getTutPrevRect(window_size, px, py, pw, ph);
+		prev_hovered = isPointInRect(mp, px, py, pw, ph);
+		if (prev_hovered && Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+			--current_slide;
+			return;
+		}
+	}
+	else {
+		prev_hovered = false;
+	}
+
+	float nx, ny, nw, nh;
+	getTutNextRect(window_size, nx, ny, nw, nh);
+	next_hovered = isPointInRect(mp, nx, ny, nw, nh);
+	if (next_hovered && Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+		if (current_slide + 1 < slides.size()) {
+			++current_slide;
+		}
+		else {
+			current_slide = 0;
+			switchToGameLevel(game_level_id);
+		}
+	}
+}
+
+void Tutorial_Level::render(Vector2 window_size) {
+	if (slides.empty()) return;
+
+	Game* g = Game::instance;
+	float panel_x = 60.0f;
+	float panel_y = 70.0f;
+	float panel_w = window_size.x - 120.0f;
+	float panel_h = window_size.y - 180.0f;
+
+	if (g) {
+		g->drawUIQuad(g->ui_background, g->ui_shader, g->quad_mesh, panel_w, panel_h, panel_x, panel_y, false);
+		g->drawUIQuad(g->ui_background_darker, g->ui_shader, g->quad_mesh, panel_w, 48.0f, panel_x, panel_y, false);
+	}
+
+	const Slide& slide = slides[current_slide];
+	std::string counter = std::to_string(current_slide + 1) + " / " + std::to_string(slides.size());
+
+	drawText(panel_x + 20.0f, panel_y + 14.0f, slide.title, Vector3(0.4f, 1.0f, 0.6f), 2.0f);
+	drawText(panel_x + panel_w - 90.0f, panel_y + 14.0f, counter, Vector3(1.0f, 1.0f, 1.0f), 2.0f);
+
+	float scale = 1.6f;
+	float available_w = std::max(panel_w - 60.0f, 100.0f);
+	size_t max_chars = std::max((size_t)(available_w / (8.0f * scale)), (size_t)16);
+	std::string wrapped_body = wrapChatText(slide.body, max_chars);
+
+	drawText(panel_x + 30.0f, panel_y + 80.0f, wrapped_body, Vector3(1.0f, 1.0f, 1.0f), scale);
+
+	if (current_slide > 0) {
+		float px, py, pw, ph;
+		getTutPrevRect(window_size, px, py, pw, ph);
+		if (g) g->drawUIQuad(g->ui_background_darker, g->ui_shader, g->quad_mesh, pw, ph, px, py, false);
+		Vector3 p_col = prev_hovered ? Vector3(0.5f, 0.5f, 0.5f) : Vector3(1.0f, 1.0f, 1.0f);
+		drawText(px + 20.0f, py + 12.0f, "< Prev", p_col, 2.0f);
+	}
+
+	float nx, ny, nw, nh;
+	getTutNextRect(window_size, nx, ny, nw, nh);
+	if (g) g->drawUIQuad(g->ui_background_darker, g->ui_shader, g->quad_mesh, nw, nh, nx, ny, false);
+	Vector3 n_col = next_hovered ? Vector3(0.5f, 0.5f, 0.5f) : Vector3(1.0f, 1.0f, 1.0f);
+	std::string next_label = (current_slide + 1 < slides.size()) ? "Next >" : "Start Game";
+	drawText(nx + 20.0f, ny + 12.0f, next_label, n_col, 2.0f);
 }
 
 Intro_Level::Intro_Level(int id_new, json* intro_json) : Level(id_new) {
