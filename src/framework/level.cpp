@@ -31,7 +31,14 @@ void Game_Level::render(Vector2 window_size) {
 	if (!currentHO->enteringpassword) {
 		g->drawUIQuad(g->ui_background_darker, g->ui_shader, g->quad_mesh, width, 40.0f, pos_x, pos_y, false);
 	}
-
+	if (Game::instance->activeCameraHO) {
+		if (Game::instance->activeCameraHO->name == "sec_cam") {
+			drawText(width - 220, 20, "WASD to rotate\nEQ to change zoom", Vector3(1.0f, 1.0f, 1.0f), 2);
+		}
+		else if (Game::instance->activeCameraHO->name == "vcr") {
+			drawText(width - 160,20, "WASD to move", Vector3(1.0f, 1.0f, 1.0f), 2);
+		}
+	}
 	currentHO->render(width, height, 0, 0, true);
 	console->render();
 }
@@ -134,19 +141,11 @@ static bool isPointInRect(Vector2 pt, float x, float y, float w, float h) {
 }
 
 static void switchToGameLevel(int target_id) {
-	if (!Game::instance) return;
-
-	for (Level* lvl : Game::instance->levels) {
-		if (lvl && lvl->id == target_id) {
-			Game::instance->current_level = lvl;
-			return;
-		}
-	}
-
-	for (Level* lvl : Game::instance->levels) {
-		if (dynamic_cast<Game_Level*>(lvl)) {
-			Game::instance->current_level = lvl;
-			return;
+	for (const auto& level : Game::instance->levels) {
+		if (level->id == target_id) {
+			std::cout << "Level Loaded: " << level->name << std::endl;
+			Game::instance->current_level = level;
+			break;
 		}
 	}
 }
