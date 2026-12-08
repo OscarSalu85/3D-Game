@@ -112,6 +112,10 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 
 	current_level = main_menu;
 
+	if (theme_channel == 0) {
+		theme_channel = Audio::Play("data/sounds/theme1.wav", 0.002f, BASS_SAMPLE_LOOP);
+	}
+
 	// Hide the cursor
 	SDL_ShowCursor(!mouse_locked); //hide or show the mouse
 }

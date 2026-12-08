@@ -63,6 +63,8 @@ public:
 	//some vars
 	Camera* camera; //our global camera
 
+	HCHANNEL theme_channel = 0;
+
 	std::vector<Level*> levels;
 	Level* current_level = nullptr;
 
