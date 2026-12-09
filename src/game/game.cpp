@@ -19,6 +19,7 @@ using json = nlohmann::json;
 #include <fstream>
 #include <iostream>
 #include <cmath>
+#include <algorithm>
 
 //some globals
 Mesh* mesh = NULL;
@@ -28,6 +29,12 @@ float angle_v = 0;
 float mouse_speed = 100.0f;
 
 Game* Game::instance = NULL;
+
+static char randomMatrixChar() {
+	static const char charset[] =
+		"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*+-=<>";
+	return charset[rand() % (sizeof(charset) - 1)];
+}
 
 json* loadHOJson(const std::string& filepath) {
 	std::ifstream file(filepath);
@@ -67,7 +74,6 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	light->radius = 50.0f;
 
 	Audio::Init();
-	BASS_SetConfig(BASS_CONFIG_GVOL_SAMPLE, 0);
 
 	// OpenGL flags
 	glEnable(GL_CULL_FACE); //render both sides of every triangle
@@ -102,36 +108,111 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	options = new UI("data/UI/options_menu.json");
 
 	Level* main_menu = new Menu_Level(0, menu);
-	Level* options_menu = new Menu_Level(1, options);
-	Level* intro_menu = new Intro_Level(2, loadHOJson("data/intro/intro.json"));
-	Level* game_menu = new Game_Level(3, ho_json, cam_json);
-	Level* tutorial_menu = new Tutorial_Level(4);
+	main_menu->name = "main_menu";
 
-	Intro_Level* outro_menu = new Intro_Level(5, loadHOJson("data/intro/outro.json"));
-	outro_menu->game_level_id = 0;
-	outro_menu->skip_button_label = "Skip";
-	outro_menu->go_button_label = "Back to Menu";
-	levels.push_back(outro_menu);
+	Level* options_menu = new Menu_Level(1, options);
+	options_menu->name = "options_menu";
+
+	Level* intro_menu = new Intro_Level(2, loadHOJson("data/intro/intro.json"));
+	intro_menu->name = "intro";
+
+	Level* game_menu = new Game_Level(3, ho_json, cam_json);
+	game_menu->name = "game";
+
+	Level* tutorial_menu = new Tutorial_Level(4);
+	tutorial_menu->name = "tutorial";
 
 	levels.push_back(main_menu);
 	levels.push_back(options_menu);
-	levels.push_back(game_menu);
 	levels.push_back(intro_menu);
+	levels.push_back(game_menu);
 	levels.push_back(tutorial_menu);
 
 	current_level = main_menu;
 
-	if (theme_channel == 0) {
-		HSTREAM stream = BASS_StreamCreateFile(FALSE, "data/sounds/theme1.wav", 0, 0, BASS_SAMPLE_LOOP);
-		if (stream != 0) {
-			BASS_ChannelSetAttribute(stream, BASS_ATTRIB_VOL, 0.01f);
-			BASS_ChannelPlay(stream, FALSE);
-			theme_channel = stream;
-		}
-	}
+	initMatrixEffect(window_width, window_height);
 
 	// Hide the cursor
 	SDL_ShowCursor(!mouse_locked); //hide or show the mouse
+}
+
+void Game::initMatrixEffect(int w, int h)
+{
+	matrix_columns.clear();
+	matrix_last_w = (float)w;
+	matrix_last_h = (float)h;
+
+	float col_spacing = 24.0f;
+	int num_cols = std::max(1, (int)(w / col_spacing));
+
+	for (int i = 0; i < num_cols; ++i) {
+		MatrixColumn col;
+		col.x = i * col_spacing + 4.0f;
+		col.y = -((float)(rand() % std::max(1, h)));
+		col.speed = 90.0f + (float)(rand() % 180);
+		col.length = 8 + (rand() % 10);
+		col.char_timer = 0.0f;
+		col.glyphs.resize(col.length);
+		for (int g = 0; g < col.length; ++g) {
+			col.glyphs[g] = randomMatrixChar();
+		}
+		matrix_columns.push_back(col);
+	}
+}
+
+void Game::updateMatrixEffect(double seconds_elapsed, int w, int h)
+{
+	if (!matrix_enabled) return;
+
+	if (matrix_columns.empty() || matrix_last_w != (float)w || matrix_last_h != (float)h) {
+		initMatrixEffect(w, h);
+	}
+
+	float dt = (float)seconds_elapsed;
+	float row_h = 18.0f;
+
+	for (auto& col : matrix_columns) {
+		col.y += col.speed * dt;
+		col.char_timer += dt;
+
+		if (col.char_timer >= 0.08f) {
+			col.char_timer = 0.0f;
+			int mutate_idx = rand() % std::max(1, (int)col.glyphs.size());
+			col.glyphs[mutate_idx] = randomMatrixChar();
+		}
+
+		if (col.y - col.length * row_h > (float)h) {
+			col.y = -row_h * (float)(2 + rand() % 10);
+			col.speed = 90.0f + (float)(rand() % 180);
+		}
+	}
+}
+
+void Game::renderMatrixEffect()
+{
+	if (!matrix_enabled || matrix_columns.empty()) return;
+
+	float scale = 1.2f;
+	float row_h = 18.0f;
+
+	for (const auto& col : matrix_columns) {
+		for (int i = 0; i < (int)col.glyphs.size(); ++i) {
+			float glyph_y = col.y - i * row_h;
+			if (glyph_y < -row_h || glyph_y > (float)window_height) continue;
+
+			std::string s(1, col.glyphs[i]);
+			Vector3 color;
+			if (i == 0) {
+				color = Vector3(0.75f, 1.0f, 0.8f);
+			}
+			else {
+				float fade = std::max(0.15f, 1.0f - (float)i / (float)col.glyphs.size());
+				color = Vector3(0.05f * fade, 0.65f * fade, 0.2f * fade);
+			}
+
+			drawText(col.x, glyph_y, s, color, scale);
+		}
+	}
 }
 
 //what to do when the image has to be draw
@@ -155,10 +236,15 @@ void Game::render(void)
 			World::instance->root->render(camera);
 		}
 
-		//renderLightIcon(icon, ui_shader, quad_mesh);
+		renderLightIcon(icon, ui_shader, quad_mesh);
 	}
 
 	glViewport(0, 0, window_width, window_height);
+
+	// Render Matrix background on menu/intro/tutorial screens
+	if (current_level && dynamic_cast<Game_Level*>(current_level) == nullptr) {
+		renderMatrixEffect();
+	}
 
 	// Render the FPS, Draw Calls, etc
 	drawText(2, 2, getGPUStats(), Vector3(1, 1, 1), 2);
@@ -185,6 +271,10 @@ void Game::update(double seconds_elapsed)
 		if (Input::isKeyPressed(SDL_SCANCODE_H)) light->position.x += 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_U)) light->position.z += 0.1f * speed;
 		if (Input::isKeyPressed(SDL_SCANCODE_J)) light->position.z -= 0.1f * speed;
+	}
+
+	if (current_level && dynamic_cast<Game_Level*>(current_level) == nullptr) {
+		updateMatrixEffect(seconds_elapsed, window_width, window_height);
 	}
 
 	if (current_level) {
@@ -254,6 +344,7 @@ void Game::onResize(int width, int height)
 	}
 	window_width = width;
 	window_height = height;
+	initMatrixEffect(width, height);
 }
 
 void Game::setMouseLocked(bool must_lock)

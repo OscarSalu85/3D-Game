@@ -16,6 +16,14 @@
 #include "framework/level.h"
 #include "framework/ui.h"
 
+struct MatrixColumn {
+	float x = 0.0f;
+	float y = 0.0f;
+	float speed = 140.0f;
+	int length = 12;
+	float char_timer = 0.0f;
+	std::vector<char> glyphs;
+};
 
 class Game
 {
@@ -26,6 +34,8 @@ public:
 	SDL_Window* window;
 	int window_width;
 	int window_height;
+
+	HCHANNEL theme_channel = 0;
 
 	//some globals
 	long frame;
@@ -63,8 +73,6 @@ public:
 	//some vars
 	Camera* camera; //our global camera
 
-	HCHANNEL theme_channel = 0;
-
 	std::vector<Level*> levels;
 	Level* current_level = nullptr;
 
@@ -72,11 +80,21 @@ public:
 
 	bool mouse_locked; //tells if the mouse is locked (not seen)
 
+	// Matrix rain effect for menus
+	bool matrix_enabled = true;
+	std::vector<MatrixColumn> matrix_columns;
+	float matrix_last_w = 0.0f;
+	float matrix_last_h = 0.0f;
+
 	Game( int window_width, int window_height, SDL_Window* window );
 
 	//main functions
 	void render( void );
 	void update( double dt );
+
+	void initMatrixEffect(int w, int h);
+	void updateMatrixEffect(double seconds_elapsed, int w, int h);
+	void renderMatrixEffect();
 
 	void setMouseLocked(bool must_lock);
 
