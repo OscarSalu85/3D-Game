@@ -74,6 +74,7 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	light->radius = 50.0f;
 
 	Audio::Init();
+	BASS_SetConfig(BASS_CONFIG_GVOL_SAMPLE, 0);
 
 	// OpenGL flags
 	glEnable(GL_CULL_FACE); //render both sides of every triangle
@@ -122,6 +123,14 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	Level* tutorial_menu = new Tutorial_Level(4);
 	tutorial_menu->name = "tutorial";
 
+	Intro_Level* outro_menu = new Intro_Level(5, loadHOJson("data/intro/outro.json"));
+	outro_menu->name = "outro";
+
+	outro_menu->game_level_id = 0;
+	outro_menu->skip_button_label = "Skip";
+	outro_menu->go_button_label = "Back to Menu";
+	
+	levels.push_back(outro_menu);
 	levels.push_back(main_menu);
 	levels.push_back(options_menu);
 	levels.push_back(intro_menu);
@@ -129,6 +138,15 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	levels.push_back(tutorial_menu);
 
 	current_level = main_menu;
+
+	if (theme_channel == 0) {
+		HSTREAM stream = BASS_StreamCreateFile(FALSE, "data/sounds/theme1.wav", 0, 0, BASS_SAMPLE_LOOP);
+		if (stream != 0) {
+			BASS_ChannelSetAttribute(stream, BASS_ATTRIB_VOL, 0.01f);
+			BASS_ChannelPlay(stream, FALSE);
+			theme_channel = stream;
+		}
+	}
 
 	initMatrixEffect(window_width, window_height);
 
