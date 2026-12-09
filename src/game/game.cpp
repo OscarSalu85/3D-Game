@@ -67,6 +67,7 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	light->radius = 50.0f;
 
 	Audio::Init();
+	BASS_SetConfig(BASS_CONFIG_GVOL_SAMPLE, 0);
 
 	// OpenGL flags
 	glEnable(GL_CULL_FACE); //render both sides of every triangle
@@ -121,7 +122,12 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	current_level = main_menu;
 
 	if (theme_channel == 0) {
-		theme_channel = Audio::Play("data/sounds/theme1.wav", 0.002f, BASS_SAMPLE_LOOP);
+		HSTREAM stream = BASS_StreamCreateFile(FALSE, "data/sounds/theme1.wav", 0, 0, BASS_SAMPLE_LOOP);
+		if (stream != 0) {
+			BASS_ChannelSetAttribute(stream, BASS_ATTRIB_VOL, 0.002f);
+			BASS_ChannelPlay(stream, FALSE);
+			theme_channel = stream;
+		}
 	}
 
 	// Hide the cursor

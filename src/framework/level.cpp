@@ -184,17 +184,31 @@ void Game_Level::render(Vector2 window_size) {
 void Game_Level::update(double seconds_elapsed, Vector2 window_size) {
 	if (!rootHO || !currentHO) return;
 
+	bool game_sound = (Game::instance && Game::instance->activeCameraHO != nullptr && Game::instance->current_level->id == 3);
+	BASS_SetConfig(BASS_CONFIG_GVOL_SAMPLE, game_sound ? 10000 : 0);
+
 	if (target) {
 		target->update((float)seconds_elapsed);
 
 		if (target->is_dead) {
 
 			death_timer += (float)seconds_elapsed;
-			if (death_timer >= end_delay) {
+			if (death_timer >= end_delay) 
+			{
 				restartGameLevel(3);
 				Game::instance->camera = nullptr;
 				Game::instance->activeCameraHO = nullptr;
 				switchToGameLevel(5);
+				BASS_SetConfig(BASS_CONFIG_GVOL_SAMPLE, 0);
+
+				Game::instance->theme_channel = 0;
+				HSTREAM stream = BASS_StreamCreateFile(FALSE, "data/sounds/theme1.wav", 0, 0, BASS_SAMPLE_LOOP);
+				if (stream != 0) {
+					BASS_ChannelSetAttribute(stream, BASS_ATTRIB_VOL, 0.002f);
+					BASS_ChannelPlay(stream, FALSE);
+					Game::instance->theme_channel = stream;
+				}
+
 				return;
 			}
 		}

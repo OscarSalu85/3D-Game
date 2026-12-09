@@ -609,14 +609,14 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 		if (fanFunc && ho->object) {
 			if (fanFunc->is_active) {
 				if (fan_channel == 0) {
-					fan_channel = Audio::Play("data/sounds/ceiling_fan.wav", 1.f, BASS_SAMPLE_LOOP);
+					fan_channel = Audio::Play("data/sounds/ceiling_fan.wav", 0.25f, BASS_SAMPLE_LOOP);
 				}
 				std::string speed_str = ho->getValueByName("max_speed", "0.0");
 				float rotation_speed = std::stof(speed_str);
 				ho->object->model.rotate(rotation_speed * seconds_elapsed, Vector3(0.0f, 1.0f, 0.0f));
 
 				if (fan_channel != 0) {
-					float pitch_mult = (rotation_speed >= 10.0f) ? 2.0f : 1.0f;
+					float pitch_mult = (rotation_speed >= 10.0f) ? 4.0f : 2.0f;
 					BASS_ChannelSetAttribute(fan_channel, BASS_ATTRIB_FREQ, base_fan_freq * pitch_mult);
 				}
 
