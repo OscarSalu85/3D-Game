@@ -42,11 +42,11 @@
 
 3. AI USAGE
 ---------------------------------------------------------------------
- Tool(s) used: Gemini / Claude / …
-  - Cleanup and further implementation of the 1st version of Targets's AI - Oscar with Gemini. (level.h, level.cpp, target.h, target.cpp)
+ Tool(s) used: Gemini / Claude 
+  - Cleanup and further implementation of the 1st version of Target's AI - Oscar with Gemini (level.h, level.cpp, target.h, target.cpp)
   - Shader implementation - Oscar with Gemini (cel_shading.fs)
-  - Implementation of Reading Intro from Json and rendering it - Oscar with Gemini. (level.h, level.cpp, intro.h)
-  - First Version of README from GitHub history - Oscar with Claude - (README.txt)
+  - Implementation of Reading Intro from Json and rendering it - Oscar with Gemini (level.h, level.cpp, intro.h)
+  - First Version of README from GitHub history - Oscar with Claude (README.txt)
 
 4. VIDEO
 ---------------------------------------------------------------------
