@@ -684,10 +684,10 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 		if (is_cam_moving) {
 			if (cam_move_channel == 0) {
 				if (ho->object) {
-					cam_move_channel = Audio::Play("data/sounds/engine.wav", 0.1f, BASS_SAMPLE_LOOP);
+					cam_move_channel = Audio::Play("data/sounds/engine.wav", 0.01f, BASS_SAMPLE_LOOP);
 				}
 				else {
-					cam_move_channel = Audio::Play("data/sounds/camera.wav", 0.01f, BASS_SAMPLE_LOOP);
+					cam_move_channel = Audio::Play("data/sounds/camera.wav", 0.005f, BASS_SAMPLE_LOOP);
 				}
 
 			}
@@ -785,7 +785,7 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 					else if (!wasColliding) {
 						wasColliding = true;
 						shakeTimer = 0.25f;
-						Audio::Play("data/sounds/bump.wav", 1.f);
+						Audio::Play("data/sounds/bump.wav", 0.7f);
 					}
 				}
 			}
