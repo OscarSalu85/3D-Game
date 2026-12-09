@@ -609,7 +609,7 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 		if (fanFunc && ho->object) {
 			if (fanFunc->is_active) {
 				if (fan_channel == 0) {
-					fan_channel = Audio::Play("data/sounds/ceiling_fan.wav", 0.25f, BASS_SAMPLE_LOOP);
+					fan_channel = Audio::Play("data/sounds/ceiling_fan.wav", 0.4f, BASS_SAMPLE_LOOP);
 				}
 				std::string speed_str = ho->getValueByName("max_speed", "0.0");
 				float rotation_speed = std::stof(speed_str);
@@ -684,10 +684,10 @@ void HackeableObject::updateHackableObjectFunctions(HackeableObject* ho, float s
 		if (is_cam_moving) {
 			if (cam_move_channel == 0) {
 				if (ho->object) {
-					cam_move_channel = Audio::Play("data/sounds/engine.wav", 0.01f, BASS_SAMPLE_LOOP);
+					cam_move_channel = Audio::Play("data/sounds/engine.wav", 0.05f, BASS_SAMPLE_LOOP);
 				}
 				else {
-					cam_move_channel = Audio::Play("data/sounds/camera.wav", 0.005f, BASS_SAMPLE_LOOP);
+					cam_move_channel = Audio::Play("data/sounds/camera.wav", 0.01f, BASS_SAMPLE_LOOP);
 				}
 
 			}

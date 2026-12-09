@@ -10,7 +10,7 @@
       "yaw": 90.0,
       "sound": "data/sounds/typing.wav",
       "sound_loop": true,
-      "sound_volume": 0.1,
+      "sound_volume": 0.4,
       "transitions": {
         "VCR_BUMP": "WALK_TO_VCR",
         "FAN_OPENED": "USE_REMOTE"

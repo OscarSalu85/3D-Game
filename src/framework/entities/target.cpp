@@ -196,7 +196,7 @@ void Target::onEnterState(const std::string& new_state) {
 		moving_to_start = true;
 		animator.playAnimation(walk_animation.c_str());
 		if (!walk_sound.empty()) {
-			walk_channel = Audio::Play(walk_sound, 0.1f, BASS_SAMPLE_LOOP);
+			walk_channel = Audio::Play(walk_sound, 0.4f, BASS_SAMPLE_LOOP);
 		}
 	}
 	else {
@@ -427,7 +427,7 @@ void Target::update(float delta_time) {
 	auto path_it = state_paths.find(current_state);
 	if (path_it != state_paths.end() && current_waypoint < path_it->second.size()) {
 		if (walk_channel == 0 && !walk_sound.empty()) {
-			walk_channel = Audio::Play(walk_sound, 0.5f, BASS_SAMPLE_LOOP);
+			walk_channel = Audio::Play(walk_sound, 0.4f, BASS_SAMPLE_LOOP);
 		}
 
 		Vector3 target_wp = path_it->second[current_waypoint];

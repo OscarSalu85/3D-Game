@@ -204,7 +204,7 @@ void Game_Level::update(double seconds_elapsed, Vector2 window_size) {
 				Game::instance->theme_channel = 0;
 				HSTREAM stream = BASS_StreamCreateFile(FALSE, "data/sounds/theme1.wav", 0, 0, BASS_SAMPLE_LOOP);
 				if (stream != 0) {
-					BASS_ChannelSetAttribute(stream, BASS_ATTRIB_VOL, 0.002f);
+					BASS_ChannelSetAttribute(stream, BASS_ATTRIB_VOL, 0.02f);
 					BASS_ChannelPlay(stream, FALSE);
 					Game::instance->theme_channel = stream;
 				}
