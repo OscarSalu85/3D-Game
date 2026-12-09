@@ -346,12 +346,13 @@ Intro_Level::Intro_Level(int id_new, json* intro_json) : Level(id_new) {
 
 void Intro_Level::update(double seconds_elapsed, Vector2 window_size) {
 	Vector2 mp = Input::mouse_position;
+	bool left_clicked = Input::wasMousePressed(SDL_BUTTON_LEFT);
 
 	if (!finished) {
 		float skip_x, skip_y, skip_w, skip_h;
 		getSkipIntroButtonRect(window_size, skip_x, skip_y, skip_w, skip_h);
 		skip_button_hovered = isPointInRect(mp, skip_x, skip_y, skip_w, skip_h);
-		if (skip_button_hovered && Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+		if (skip_button_hovered && left_clicked) {
 			switchToGameLevel(game_level_id);
 			return;
 		}
@@ -365,7 +366,7 @@ void Intro_Level::update(double seconds_elapsed, Vector2 window_size) {
 		getIntroButtonRect(window_size, btn_x, btn_y, btn_w, btn_h);
 
 		go_button_hovered = isPointInRect(mp, btn_x, btn_y, btn_w, btn_h);
-		if (go_button_hovered && Input::wasMousePressed(SDL_BUTTON_LEFT)) {
+		if (go_button_hovered && left_clicked) {
 			switchToGameLevel(game_level_id);
 			return;
 		}
@@ -375,6 +376,18 @@ void Intro_Level::update(double seconds_elapsed, Vector2 window_size) {
 	}
 
 	if (finished || messages.empty()) return;
+
+	// Advance immediately when clicking anywhere outside the Skip button
+	if (left_clicked && !skip_button_hovered) {
+		message_timer = 0.0f;
+		if (current_index + 1 < messages.size()) {
+			++current_index;
+		}
+		else {
+			finished = true;
+		}
+		return;
+	}
 
 	message_timer += static_cast<float>(seconds_elapsed);
 
@@ -434,6 +447,8 @@ void Intro_Level::render(Vector2 window_size) {
 
 		Vector3 skip_color = skip_button_hovered ? Vector3(0.5f, 0.5f, 0.5f) : Vector3(1.0f, 1.0f, 1.0f);
 		drawText(skip_x + 12.0f, skip_y + 12.0f, skip_button_label, skip_color, 2.0f);
+
+		drawText(40.0f, window_size.y - 48.0f, "Click to continue...", Vector3(0.7f, 0.7f, 0.7f), 1.5f);
 	}
 
 	if (finished) {
