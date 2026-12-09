@@ -28,6 +28,8 @@
   - First version of the target's AI (automata)
 
  Noel Tuset
+  - Hackable object interaction: entitymesh link to hackable objects, 
+    interaction of the respective meshes
   - Target behaviour and AI: state machine, pathfinding, reactions to
     the VCR and the fan (target.cpp, data/automata1.json)
   - Animations: target walking / sitting / carrying animations and tweaks
@@ -43,10 +45,11 @@
 3. AI USAGE
 ---------------------------------------------------------------------
  Tool(s) used: Gemini / Claude 
-  - Cleanup and further implementation of the 1st version of Target's AI - Oscar with Gemini (level.h, level.cpp, target.h, target.cpp)
+  - Cleanup and further implementation of the 1st version of Target's AI - Oscar and Noel with Gemini (level.h, level.cpp, target.h, target.cpp)
   - Shader implementation - Oscar with Gemini (cel_shading.fs)
   - Implementation of Reading Intro from Json and rendering it - Oscar with Gemini (level.h, level.cpp, intro.h)
   - First Version of README from GitHub history - Oscar with Claude (README.txt)
+  - Troubleshooting with camera adjustment - Noel with Gemini (hackeableobject.cpp)
 
 4. VIDEO
 ---------------------------------------------------------------------
