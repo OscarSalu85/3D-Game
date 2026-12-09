@@ -49,7 +49,9 @@
   - Shader implementation - Oscar with Gemini (cel_shading.fs)
   - Implementation of Reading Intro from Json and rendering it - Oscar with Gemini (level.h, level.cpp, intro.h)
   - First Version of README from GitHub history - Oscar with Claude (README.txt)
+  - Implementation of Matrix effect on UI - Oscar with Gemini (game.h, game.cpp)
   - Troubleshooting with camera adjustment - Noel with Gemini (hackeableobject.cpp)
+ 
 
 4. VIDEO
 ---------------------------------------------------------------------
