@@ -1,12 +1,16 @@
 {
   "messages": [
     {
+      "user": "ReaperNet",
+      "content": "Target neutralized."
+    },
+    {
       "user": "Anonymous",
-      "content": "Target neutralized. Good work."
+      "content": "Good work."
     },
     {
       "user": "Crypto-Wallet",
-      "content": "Transfer complete."
+      "content": "Transaction from ### to your account for amount of ***.000.000$ has been received"
     }
   ]
 }
