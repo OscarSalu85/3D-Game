@@ -254,7 +254,7 @@ void Game::render(void)
 			World::instance->root->render(camera);
 		}
 
-		renderLightIcon(icon, ui_shader, quad_mesh);
+		//renderLightIcon(icon, ui_shader, quad_mesh);
 	}
 
 	glViewport(0, 0, window_width, window_height);
