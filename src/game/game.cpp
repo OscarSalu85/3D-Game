@@ -124,7 +124,7 @@ Game::Game(int window_width, int window_height, SDL_Window* window)
 	if (theme_channel == 0) {
 		HSTREAM stream = BASS_StreamCreateFile(FALSE, "data/sounds/theme1.wav", 0, 0, BASS_SAMPLE_LOOP);
 		if (stream != 0) {
-			BASS_ChannelSetAttribute(stream, BASS_ATTRIB_VOL, 0.002f);
+			BASS_ChannelSetAttribute(stream, BASS_ATTRIB_VOL, 0.01f);
 			BASS_ChannelPlay(stream, FALSE);
 			theme_channel = stream;
 		}
